@@ -14,16 +14,28 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="../../../benchmarks/bench.css">
 <link rel="stylesheet" href="../../notes.css">
+<link rel="stylesheet" href="../../../site-header.css">
+<script src="../../../site-header.js" defer></script>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="logo" href="../../../" aria-label="PBT Lab home">PBT·LAB</a>
-  <span class="crumb"><a href="../../" style="color:inherit;text-decoration:none">Design notes</a> · <a href="../" style="color:inherit;text-decoration:none">The first 64 slots</a> · proposal</span>
-  <span class="grow"></span>
-  <nav class="row" aria-label="Parts" style="gap:16px;font-size:12px"><a href="#a">A · proposal</a><a href="#b">B · data</a><a href="#c">C · conclusion</a></nav>
-</div></header>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-logo" href="../../../" aria-label="PBT Lab home">PBT·LAB</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../../../lab.html">Explore</a>
+      <a href="../../../#testing">Performance and testing</a>
+      <a href="../../../design-notes/">Design notes</a>
+      <a href="https://eips.ethereum.org/EIPS/eip-8297" target="_blank" rel="noopener">EIP-8297</a>
+      <a href="https://github.com/CPerezz/pbt-website" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
 
 <main>
+<div class="page-context wrap">
+  <span class="crumb"><a href="../../" style="color:inherit;text-decoration:none">Design notes</a> · <a href="../" style="color:inherit;text-decoration:none">The first 64 slots</a> · proposal</span>
+  <nav class="row" aria-label="Parts" style="gap:16px;font-size:12px"><a href="#a">A · proposal</a><a href="#b">B · data</a><a href="#c">C · conclusion</a></nav>
+</div>
 <section class="wrap" style="padding:56px 28px 18px">
   <div class="kicker"><span class="kind k-proposal">proposal</span><span class="chip v-yes">supported</span><span>a PBT gas schedule · mainnet <span data-n="meta.from_date" data-f="s"></span> → <span data-n="meta.to_date" data-f="s"></span></span></div>
   <h1 class="h1">Charge slots 0–63 with <span class="glow">the header.</span></h1>

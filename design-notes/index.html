@@ -39,18 +39,26 @@
   .mini-cap { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
   @media (max-width: 760px) { .topic { grid-template-columns: minmax(0, 1fr) } .mini { align-items: flex-start } }
 </style>
+<link rel="stylesheet" href="../site-header.css">
+<script src="../site-header.js" defer></script>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="logo" href="../" aria-label="PBT Lab home">PBT·LAB</a>
-  <span class="crumb">Design notes</span>
-  <span class="grow"></span>
-  <nav class="row" aria-label="Primary" style="gap:20px;font-size:12.5px">
-    <a href="../lab.html">Explore</a>
-    <a href="../benchmarks/">Benchmarks</a>
-  </nav>
-</div></header>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-logo" href="../" aria-label="PBT Lab home">PBT·LAB</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../lab.html">Explore</a>
+      <a href="../#testing">Performance and testing</a>
+      <a href="../design-notes/">Design notes</a>
+      <a href="https://eips.ethereum.org/EIPS/eip-8297" target="_blank" rel="noopener">EIP-8297</a>
+      <a href="https://github.com/CPerezz/pbt-website" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
 <main>
+<div class="page-context wrap">
+  <span class="crumb">Design notes</span>
+</div>
 <section class="wrap" style="padding:64px 28px 36px">
   <h1 class="h1">Design <span class="glow">notes.</span></h1>
   <p class="lead">Each topic takes one part of the EIP-8297 design and tests it on mainnet data, as a set of notes: <span class="kind k-claim">claims</span> about choices the EIP already makes, <span class="kind k-question">questions</span> still open, and <span class="kind k-proposal">proposals</span> for changes.</p>

@@ -1,0 +1,52 @@
+/* Shared navigation, independent of each page's content styles. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,13,20,.96);
+  border-bottom: 1px solid rgba(226,230,226,.08);
+  backdrop-filter: blur(6px);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  line-height: 1.5;
+}
+.site-header, .site-header * { box-sizing: border-box }
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 60px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+.site-header .site-logo {
+  flex: none;
+  font-family: VT323, monospace;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 1px;
+  text-shadow: 0 0 12px rgba(51,255,51,.45);
+  text-decoration: none;
+  color: #33FF33;
+}
+.site-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px }
+.site-header .site-nav a {
+  color: #33FF33;
+  font-size: 14px;
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.site-header .site-nav a:hover { color: #E2E6E2 }
+.site-header a:focus-visible { outline: 2px solid #33FF33; outline-offset: 4px }
+.page-context { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding-top: 20px; padding-bottom: 4px }
+html { scroll-padding-top: calc(var(--site-header-height, 60px) + 20px) }
+@media (max-width: 900px) {
+  .site-header-inner { flex-wrap: wrap; gap: 14px; padding-top: 14px; padding-bottom: 14px }
+  .site-nav { width: 100% }
+}
+@media (max-width: 760px) {
+  .site-header-inner { padding-left: 16px; padding-right: 16px }
+}

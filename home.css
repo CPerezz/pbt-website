@@ -1,0 +1,40 @@
+/* Home-specific typography and layout; shared benchmark styles stay unchanged. */
+html { scroll-behavior: smooth; scroll-padding-top: 100px }
+body { font-size: 16px }
+.hero { position: relative; padding-top: 76px !important; padding-bottom: 56px !important }
+.eyebrow { margin: 0 0 18px; color: var(--mint); font-size: 14px; letter-spacing: .1em; text-transform: uppercase }
+.hero .h1 { font-size: clamp(56px, 8vw, 96px); line-height: .96; margin-bottom: 28px }
+.hero-content { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px; align-items: center }
+.hero-copy { min-width: 0 }
+.hero-copy > :last-child { margin-bottom: 0 }
+.hero-explorer .tile-media { height: 250px }
+.intro { max-width: 810px; font-size: 20px; line-height: 1.65; margin: 0 0 16px; text-wrap: pretty }
+.intro.secondary { max-width: 850px; font-size: 16px; color: var(--ink2) }
+.development { padding-top: 38px; padding-bottom: 44px; border-top: 1px solid var(--line) }
+.status-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; flex-wrap: wrap }
+.status-heading .eyebrow { margin-bottom: 10px }
+.updated { font-size: 13px; color: var(--muted); margin: 0 0 5px }
+.updated time { display: block; color: var(--ink2) }
+.status-intro { max-width: 860px; color: var(--ink2); line-height: 1.75; margin: 24px 0 30px }
+.status-list { margin: 0 }
+.status-row { display: grid; grid-template-columns: 270px 1fr; gap: 30px; padding: 24px 0; border-top: 1px solid var(--line); scroll-margin-top: 100px }
+.status-row dt { font-weight: 500; display: flex; flex-direction: column; align-items: start; gap: 10px }
+.status-row dd { margin: 0; color: var(--ink2); line-height: 1.8 }
+.status-tag { font-size: 13px; color: var(--amber); border: 1px solid rgba(230,159,0,.4); padding: 2px 9px; border-radius: 4px }
+.explore-heading { padding-top: 24px; padding-bottom: 26px }
+.explore-heading .eyebrow { margin-bottom: 10px }
+.tile-title { font-size: 32px !important }
+.tile-desc { font-size: 14px !important; line-height: 1.65; white-space: normal !important }
+footer { font-size: 14px }
+@media (max-width: 760px) {
+  .hero { padding-top: 44px !important }
+  .intro { font-size: 18px }
+  .hero-content { grid-template-columns: 1fr; gap: 20px }
+  .status-row { grid-template-columns: 1fr; gap: 12px }
+  .status-row dt { flex-direction: row; align-items: center; flex-wrap: wrap }
+  .development { padding-top: 30px }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+
+.testing-summary { margin: 0; padding-left: 1.25em }
+.testing-summary li + li { margin-top: 10px }
