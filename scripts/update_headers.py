@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = [ROOT / 'index.html', ROOT / 'lab.html', ROOT / 'benchmarks/index.html', ROOT / 'performance-and-testing/index.html', ROOT / 'offline-migration/index.html', *sorted((ROOT / 'devnets').rglob('*.html')), *sorted((ROOT / 'design-notes').rglob('*.html'))]
+PAGES = [ROOT / 'index.html', ROOT / 'lab.html', ROOT / 'performance-and-testing/index.html', ROOT / 'offline-migration/index.html', *sorted((ROOT / 'devnets').rglob('*.html')), *sorted((ROOT / 'design-notes').rglob('*.html'))]
 
 for page in PAGES:
     text = page.read_text()

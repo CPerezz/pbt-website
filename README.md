@@ -71,7 +71,13 @@ python3 -m http.server 8000   # then open http://localhost:8000/lab.html
 13. Mobile/touch layout is desktop-oriented (floating windows, mouse-only hover leader-lines and drag/scroll hints). **Resolved (minimal, not a redesign):** added a one-time dismissible notice on the hero screen, shown when the existing `narrow` viewport model is true, "Best viewed on desktop — some controls need a mouse."; dismissal is remembered via one `localStorage` key so it never reappears, and it never shows on desktop widths. Verified via viewport emulation (show → dismiss → reload → stays hidden; desktop width → never shown).
 
 ## Files
-`index.html` (home page), `lab.html` (the 3D app), `support.js`, `pbt-core.js`, `pbt-scene-v4.js`, `pbt-beats-v5.js`, `vendor/*` (vendored three.js/React so the site has no CDN dependency), `og.png`, `.nojekyll`, `uploads/fixtures/*`, `docs/*`, `dist/PBT-Explainer.html`, `benchmarks/*`, `design-notes/*`.
+`index.html` (home page), `lab.html` (the 3D app), `support.js`, `pbt-core.js`, `pbt-scene-v4.js`, `pbt-beats-v5.js`, `vendor/*` (vendored three.js/React so the site has no CDN dependency), `og.png`, `.nojekyll`, `uploads/fixtures/*`, `docs/*`, `dist/PBT-Explainer.html`, `benchmarks/*` (shared chart assets and legacy redirects), `devnets/*`, `design-notes/*`.
 
 ## Deployment
 GitHub Pages, deployed from the `main` branch root (`.nojekyll` present so the `vendor/`/`uploads/` dot-free paths serve as static files, not processed by Jekyll). Any push to `main` updates the live site within a minute or two.
+
+## Mainnet rehearsal results
+
+`devnets/mainnet-rehearsal/` adapts the complete report from [PR #8](https://github.com/CPerezz/pbt-website/pull/8) at `f515e3e70db3ddde776571783f549a4fce0cb80f`. Its seven JSON exports live in `uploads/devnets/mainnet-rehearsal/`, unchanged from that source; the recorded run identifier remains `pbt-devnet-1`. The report uses shared utilities, styles, and client marks from `benchmarks/`, which must remain available. `/benchmarks/` and `/benchmarks/import/` redirect to the report.
+
+Before publishing, run `python3 uploads/benchmarks/check.py` and `python3 uploads/devnets/check.py`. The latter checks data contracts, referenced files, size, and accidental private paths; deterministic re-export also runs when the original private catalog and exporter are available.
