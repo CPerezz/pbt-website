@@ -1,8 +1,12 @@
-// Keep the full-screen explorer below the header, including when navigation wraps.
-const header = document.querySelector('.site-header');
-if (header) {
+// Reserve space for the explorer's shared navigation when either bar wraps.
+for (const [selector, property] of [
+  ['.site-header', '--site-header-height'],
+  ['.site-footer', '--site-footer-height'],
+]) {
+  const element = document.querySelector(selector);
+  if (!element) continue;
   const updateHeight = () => document.documentElement.style.setProperty(
-    '--site-header-height', `${header.getBoundingClientRect().height}px`);
+    property, `${element.getBoundingClientRect().height}px`);
   updateHeight();
-  new ResizeObserver(updateHeight).observe(header);
+  new ResizeObserver(updateHeight).observe(element);
 }

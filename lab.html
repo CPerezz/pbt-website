@@ -7,13 +7,13 @@
 <link rel="stylesheet" href="./site-header.css">
 <script src="./site-header.js" defer></script>
 </head>
-<body>
+<body class="explorer-page">
 <header class="site-header">
   <div class="site-header-inner">
     <a class="site-logo" href="./" aria-label="PBT Lab home">PBT·LAB</a>
     <nav class="site-nav" aria-label="Primary">
       <a href="./lab.html">Explore</a>
-      <a href="./#testing">Performance and testing</a>
+      <a href="./performance-and-testing/">Performance and testing</a>
       <a href="./design-notes/">Design notes</a>
       <a href="https://eips.ethereum.org/EIPS/eip-8297" target="_blank" rel="noopener">EIP-8297</a>
       <a href="https://github.com/CPerezz/pbt-website" target="_blank" rel="noopener">GitHub</a>
@@ -73,7 +73,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus
 <script src="pbt-scene-v4.js"></script>
 <script src="pbt-beats-v5.js"></script>
 </helmet>
-<div style="position:fixed;inset:var(--site-header-height, 60px) 0 0;background:#0A0D14;color:#E2E6E2;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;line-height:1.45;overflow:hidden">
+<div style="position:fixed;inset:var(--site-header-height, 60px) 0 var(--site-footer-height, 0px);background:#0A0D14;color:#E2E6E2;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;line-height:1.45;overflow:hidden">
   <div ref="{{ sceneRef }}" style="position:absolute;inset:0"></div>
   <div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 60% 45%, rgba(10,13,20,0) 45%, rgba(5,7,11,.75) 100%)"></div>
 

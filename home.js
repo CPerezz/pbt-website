@@ -1,5 +1,4 @@
-// Home page: live-data mini race inside the "Mainnet benchmarks" card. The whole card is one link, so nothing
-// in here is a link of its own (provenance links live on the benchmarks page).
+// Shared page visuals: design-note stem on Home and import comparison on the testing overview.
 import { CLIENT, DATA, fmt, getJSON, h, onVisible, reveal, scale, who } from './benchmarks/bench.js';
 
 // "Design notes" card: the 256 sub-indices of an account header stem; mint = storage slots 0–63.
@@ -34,7 +33,7 @@ if (root) {
 
     root.append(
       h('div', { class: 'row', style: 'justify-content:space-between;align-items:baseline;margin-bottom:16px' },
-        h('span', { class: 'lbl' }, 'EIP-8347 import · mainnet'), h('span', { class: 'chip' }, `${round.label} · ${round.date}`)),
+        h('span', { class: 'lbl' }, 'EIP-8347 import'), h('span', { class: 'chip' }, `${round.label} · ${round.date}`)),
       h('div', { style: 'display:flex;flex-direction:column;gap:14px;margin-bottom:14px' }, ...bars),
       rootLine,
     );

@@ -50,3 +50,24 @@ html { scroll-padding-top: calc(var(--site-header-height, 60px) + 20px) }
 @media (max-width: 760px) {
   .site-header-inner { padding-left: 16px; padding-right: 16px }
 }
+
+/* Shared footer matches the Performance and testing page. */
+.site-footer {
+  padding: 40px 0 60px;
+  border-top: 1px solid rgba(226,230,226,.06);
+  background: #0A0D14;
+  color: #8F9A8F;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.site-footer, .site-footer * { box-sizing: border-box }
+.site-footer .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px }
+.site-footer a { color: #33FF33; text-decoration: underline; text-underline-offset: 3px }
+.site-footer a:hover { color: #E2E6E2 }
+.site-footer a:focus-visible { outline: 2px solid #33FF33; outline-offset: 4px }
+.explorer-page .site-footer { position: fixed; bottom: 0; left: 0; right: 0; z-index: 100 }
+.benchmark-data { padding-top: 24px; padding-bottom: 32px; color: var(--muted); font-size: 14px }
+@media (max-width: 760px) {
+  .site-footer .wrap { padding-left: 16px; padding-right: 16px }
+}
