@@ -38,3 +38,12 @@ footer { font-size: 14px }
 
 .testing-summary { margin: 0; padding-left: 1.25em }
 .testing-summary li + li { margin-top: 10px }
+
+/* Offline migration preview: two tries meet at the activation fork. */
+.migration-media { padding: 30px; display: flex; flex-direction: column; justify-content: center; gap: 28px }
+.migration-tracks { display: grid; gap: 18px }
+.migration-tracks span { padding: 10px 0; border-bottom: 3px solid currentColor; font-size: 16px }
+.migration-mpt { color: var(--blue) }
+.migration-pbt { color: var(--mint); margin-left: 18% }
+.migration-preview { display: flex; flex-wrap: wrap; gap: 10px 18px; color: var(--ink2); font-size: 14px }
+.migration-fork { color: var(--green) }

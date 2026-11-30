@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline migration — PBT Lab</title>
+<meta name="description" content="How Ethereum nodes convert MPT state to PBT, verify it, catch up with block access lists, and switch at the fork. Offline and online migration compared.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&amp;family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
+<link rel="stylesheet" href="../benchmarks/bench.css">
+<link rel="stylesheet" href="migration.css">
+<link rel="stylesheet" href="../site-header.css">
+<script src="../site-header.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-logo" href="../" aria-label="PBT Lab home">PBT·LAB</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../lab.html">Explore</a>
+      <a href="../performance-and-testing/">Performance and testing</a>
+      <a href="../offline-migration/">Offline migration</a>
+      <a href="../design-notes/">Design notes</a>
+      <a href="https://eips.ethereum.org/EIPS/eip-8297" target="_blank" rel="noopener">EIP-8297</a>
+      <a href="https://github.com/CPerezz/pbt-website" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap migration-page">
+  <section class="migration-intro" aria-labelledby="page-title">
+    <p class="eyebrow">MPT to PBT · Proposed migration</p>
+    <h1 class="h1" id="page-title">The offline<br><span class="glow">migration</span></h1>
+    <p class="lead">The chain keeps running while each node prepares a Partitioned Binary Tree alongside its Merkle Patricia Trie. “Offline” means the conversion happens outside consensus. Nodes switch the canonical state root to PBT together at the activation fork.</p>
+    <figure class="migration-diagram overview-diagram" aria-labelledby="overview-caption">
+      <div class="flow-rail">
+        <a href="#anchor"><b>1</b><strong>Anchor N</strong><span>Finalized MPT state</span></a>
+        <a href="#get-pbt"><b>2</b><strong>Get PBT</strong><span>Convert or import</span></a>
+        <a href="#verify"><b>3</b><strong>Verify</strong><span>Check the anchor root</span></a>
+        <a href="#catch-up"><b>4</b><strong>BAL replay</strong><span>Anchor to chain tip</span></a>
+        <a href="#shadow"><b>5</b><strong>Run both</strong><span>Compare shadow roots</span></a>
+        <a href="#activate" class="fork-node"><b>6</b><strong>PBT fork</strong><span>Switch stateRoot</span></a>
+      </div>
+      <div class="consensus-rail"><span>Local preparation · MPT stays canonical</span><span>PBT canonical</span></div>
+      <figcaption id="overview-caption">The chain keeps producing blocks throughout preparation. Select a stage to read the details.</figcaption>
+    </figure>
+  </section>
+
+  <section class="migration-section" aria-labelledby="process-title">
+    <p class="eyebrow">The process</p>
+    <h2 class="h2" id="process-title">Prepare locally. Activate together.</h2>
+    <ol class="steps">
+      <li id="anchor"><div><h3>Choose the shared anchor</h3><p>Start from the designated finalized block N before the migration window. Its MPT state root is the reference for checking the converted state. Every node uses the same anchor.</p></div></li>
+      <li id="get-pbt"><div><h3>Get the PBT at that anchor</h3><p>Choose either route. Preimages supply the original keys needed to relate the MPT and PBT state.</p>
+        <figure class="migration-diagram" aria-labelledby="routes-caption">
+          <div class="route-source"><span class="diagram-node mpt-node">Anchor N · MPT state</span></div>
+          <div class="route-branches">
+            <div class="route-path"><h4>Self-convert</h4><div class="diagram-node">Local MPT + preimages</div><span class="flow-down" aria-hidden="true">↓</span><div class="diagram-node pbt-node">Build PBT locally</div></div>
+            <div class="route-path"><h4>Snapshot import</h4><div class="diagram-node">PBT snapshot + preimages</div><span class="flow-down" aria-hidden="true">↓</span><div class="diagram-node pbt-node">Import PBT locally</div></div>
+          </div>
+          <div class="route-result diagram-node verified-node">Verify PBT against the same anchor</div>
+          <figcaption id="routes-caption">Two routes to the same PBT state. Original keys (preimages) make verification possible in both.</figcaption>
+        </figure>
+        <p>Anyone can distribute these files through peers, CDNs, or torrents. Each node verifies the result itself.</p>
+      </div></li>
+      <li id="verify"><div><h3>Verify against Ethereum’s state</h3><p><strong>Snapshot import:</strong> rebuild PBT from the snapshot’s leaves and check that it matches the claimed PBT root.</p><p><strong>Both routes:</strong> rebuild MPT from the PBT leaves and preimages. Its root must match the anchor header’s <code>stateRoot</code> from the node’s own chain. A snapshot matching its own claimed root is only the first check.</p>
+        <figure class="migration-diagram" aria-labelledby="verify-caption">
+          <div class="check-flow"><div class="check-label">Snapshot import<span>Check 1</span></div><div class="diagram-node pbt-node">Snapshot leaves<small>Rebuild PBT</small></div><span class="equals" aria-label="must equal">=</span><div class="diagram-node pbt-node">Claimed PBT root</div></div>
+          <div class="check-flow"><div class="check-label">Both routes<span>Check 2</span></div><div class="diagram-node">PBT leaves + preimages<small>Rebuild MPT</small></div><span class="equals" aria-label="must equal">=</span><div class="diagram-node mpt-node">Anchor stateRoot<small>From your own chain</small></div></div>
+          <figcaption id="verify-caption">The second check ties the converted state to Ethereum’s finalized MPT root.</figcaption>
+        </figure></div></li>
+      <li id="catch-up"><div><h3>Catch up with block access lists</h3><p>Apply every block access list (BAL) from N+1 to the chain tip, in order. Each BAL supplies the post-values of accounts and storage slots written by that block, so the node can update PBT without re-executing those transactions. Write changed values and delete storage leaves whose value becomes zero.</p>
+        <figure class="migration-diagram" aria-labelledby="bal-caption">
+          <div class="bal-flow"><div class="diagram-node pbt-node">PBT at N<small>Verified anchor state</small></div><div class="bal-sequence"><span>BAL<small>N+1</small></span><span>BAL<small>N+2</small></span><span class="bal-ellipsis" aria-label="all intervening blocks">…</span><span>BAL<small>Tip</small></span></div><div class="diagram-node verified-node">PBT at tip<small>Ready to run alongside MPT</small></div></div>
+          <figcaption id="bal-caption">Apply each block’s post-values in order. Catch-up updates the tree without transaction re-execution.</figcaption>
+        </figure></div></li>
+      <li id="shadow"><div><h3>Run both tries and compare shadow roots</h3><p>Once caught up, maintain MPT and PBT side by side. MPT remains canonical. Comparing PBT shadow roots across clients can expose disagreements before activation, but those roots have no consensus weight. Agreement alone does not prove correctness.</p><p class="source-note">The deck leaves the transport for shadow-root telemetry to a separate proposal.</p>
+        <figure class="migration-diagram" aria-labelledby="shadow-caption">
+          <div class="shadow-grid">
+            <div><span class="diagram-label">Agreement</span><div class="root-samples"><code>0xa1</code><code>0xa1</code><code>0xa1</code></div><small>Clients report the same root</small></div>
+            <div><span class="diagram-label">Disagreement</span><div class="root-samples"><code>0xa1</code><code class="root-mismatch">0x5c</code><code>0xa1</code></div><small>A mismatch to investigate</small></div>
+            <div><span class="diagram-label">Missing report</span><div class="root-samples"><code>0xa1</code><code class="root-missing">—</code><code>0xa1</code></div><small>Less comparison coverage</small></div>
+          </div>
+          <figcaption id="shadow-caption">Illustrative, shortened roots from different clients at the same block. Shadow roots carry no consensus weight.</figcaption>
+        </figure></div></li>
+      <li id="activate"><div><h3>Switch to PBT at the fork</h3><p>At activation, block headers commit to the PBT root. Keep MPT until the fork block is finalized: a reorg back across the fork makes MPT canonical again on that branch.</p>
+        <figure class="migration-diagram" aria-labelledby="fork-caption">
+          <div class="fork-blocks"><div class="diagram-node mpt-node">Before fork<small>stateRoot = MPT</small></div><span class="flow-next" aria-hidden="true">→</span><div class="diagram-node verified-node">Fork block<small>stateRoot = PBT</small></div><span class="flow-next" aria-hidden="true">→</span><div class="diagram-node pbt-node">After fork<small>stateRoot = PBT</small></div></div>
+          <div class="retention-rail"><span>MPT retained for reorgs</span><span>Fork finalized</span></div>
+          <figcaption id="fork-caption">Switch the commitment at activation. Retain the old trie until the fork block is final.</figcaption>
+        </figure></div></li>
+    </ol>
+    <p class="process-note">Preparation is local to each node and can be retried from the same anchor. The consensus change is the root switch at the fork.</p>
+  </section>
+
+  <section class="migration-section" aria-labelledby="comparison-title">
+    <p class="eyebrow">The tradeoff</p>
+    <h2 class="h2" id="comparison-title">Offline vs. online migration</h2>
+    <p class="section-intro">The online overlay approach converts state gradually as part of block processing. The offline proposal prepares a complete PBT separately before activation.</p>
+    <div class="table-scroll" role="region" aria-label="Offline and online migration comparison" tabindex="0">
+      <table>
+        <caption>Comparison from slide 41 of the Mumbai deck</caption>
+        <thead><tr><th scope="col">What changes</th><th scope="col">Online (overlay)</th><th scope="col">Offline (this proposal)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Conversion</th><td>In consensus, a slice per block</td><td>Outside consensus, by self-conversion or snapshot import</td></tr>
+          <tr><th scope="row">During migration</th><td>One hybrid trie</td><td>MPT and PBT side by side</td></tr>
+          <tr><th scope="row">Consensus rules</th><td>Must specify a conversion cursor and MPT iteration order</td><td>Only the root switch at the fork</td></tr>
+          <tr><th scope="row">Proof consumers</th><td>Need hybrid proofs during migration</td><td>Switch once at the fork</td></tr>
+          <tr><th scope="row">Temporary disk use</th><td>Roughly one trie</td><td>Two tries during migration</td></tr>
+          <tr><th scope="row">Timing in the deck</th><td>Roughly six months of gradual conversion</td><td>Roughly two hours to obtain PBT, within a roughly two-week preparation window</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="section-intro">Offline migration keeps conversion mechanics out of consensus and avoids a period of hybrid proofs. In exchange, nodes need enough disk space to keep both tries during the transition.</p>
+    <a class="result-link" href="../devnets/mainnet-rehearsal/">Mainnet rehearsal results</a>
+  </section>
+</main>
+<footer class="site-footer"><div class="wrap"><a href="../">PBT Lab home</a> · <a href="https://eips.ethereum.org/EIPS/eip-8297">EIP-8297</a> · <a href="https://eips.ethereum.org/EIPS/eip-8347">EIP-8347</a></div></footer>
+</body>
+</html>

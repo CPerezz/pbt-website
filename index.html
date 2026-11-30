@@ -33,7 +33,9 @@
   .tile-title { font-family: VT323, monospace; font-size: 26px; line-height: 1; color: var(--ink); text-decoration: none }
   a.tile:hover .tile-title { color: var(--green) }
   .tile-desc { font-size: 12px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-  .design-tile .tile-media { padding: 32px 28px; display: grid; grid-template-columns: repeat(32, 1fr); gap: 2px; align-content: center }
+  .design-tile { grid-column: 1 / -1; flex-direction: row }
+  .design-tile .tile-media { width: 420px; flex: none; height: auto; padding: 24px 28px; display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 2px; align-content: center }
+  .design-tile .tile-body { justify-content: center }
   .design-tile .tile-media i { aspect-ratio: 1; border-radius: 2px; background: rgba(226,230,226,.07) }
   .design-tile .tile-media i.b { background: var(--blue) } .design-tile .tile-media i.c { background: var(--amber) }
   .design-tile .tile-media i.d { background: var(--lilac) } .design-tile .tile-media i.s { background: var(--mint) }
@@ -43,6 +45,8 @@
   }
   @media (max-width: 760px) {
     .tiles { grid-template-columns: 1fr }
+    .design-tile { flex-direction: column }
+    .design-tile .tile-media { width: auto }
     .tile-desc { white-space: normal }
   }
 </style>
@@ -56,6 +60,7 @@
     <nav class="site-nav" aria-label="Primary">
       <a href="./lab.html">Explore</a>
       <a href="./performance-and-testing/">Performance and testing</a>
+      <a href="./offline-migration/">Offline migration</a>
       <a href="./design-notes/">Design notes</a>
       <a href="https://eips.ethereum.org/EIPS/eip-8297" target="_blank" rel="noopener">EIP-8297</a>
       <a href="https://github.com/CPerezz/pbt-website" target="_blank" rel="noopener">GitHub</a>
@@ -128,6 +133,16 @@
       <div class="tile-body">
         <div class="tile-title">Performance and testing</div>
         <div class="tile-desc">Test coverage, migration checks, and mainnet import measurements.</div>
+      </div>
+    </a>
+    <a class="tile migration-tile" href="offline-migration/">
+      <div class="tile-media migration-media" aria-hidden="true">
+        <div class="migration-tracks"><span class="migration-mpt">MPT stays canonical</span><span class="migration-pbt">PBT builds alongside</span></div>
+        <div class="migration-preview"><span>Convert</span><span>Verify</span><span>Catch up</span><span class="migration-fork">Fork to PBT</span></div>
+      </div>
+      <div class="tile-body">
+        <div class="tile-title">Offline migration</div>
+        <div class="tile-desc">How nodes prepare PBT while the chain runs, and how it compares with online migration.</div>
       </div>
     </a>
     <a class="tile design-tile" href="design-notes/">
