@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PBT devnet results — PBT Lab</title>
-<meta name="description" content="PBT devnet results: source material and report availability.">
+<title>PBT devnet deepdive — PBT Lab</title>
+<meta name="description" content="PBT devnet setup, how to run and extend the network, and a placeholder for clean-run results.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="PBT devnet results — PBT Lab">
-<meta property="og:description" content="PBT devnet results: source material and report availability.">
+<meta property="og:title" content="PBT devnet deepdive — PBT Lab">
+<meta property="og:description" content="PBT devnet setup, how to run and extend the network, and a placeholder for clean-run results.">
 <meta property="og:url" content="https://cperezz.github.io/pbt-website/devnets/pbt-devnet/">
 <meta property="og:image" content="https://cperezz.github.io/pbt-website/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="../../benchmarks/bench.css">
 <link rel="stylesheet" href="../../performance-and-testing/testing.css">
 <link rel="stylesheet" href="../../site-header.css">
+<link rel="stylesheet" href="results.css">
 <script src="../../site-header.js" defer></script>
 </head>
 <body>
@@ -27,20 +28,87 @@
       <a href="../../performance-and-testing/">Performance and testing</a>
       <a href="../../offline-migration/">Offline migration</a>
       <a href="../../design-notes/">Design notes</a>
-      <a href="https://eips.ethereum.org/EIPS/eip-8297" target="_blank" rel="noopener">EIP-8297</a>
-      <a href="https://github.com/CPerezz/pbt-website" target="_blank" rel="noopener">GitHub</a>
     </nav>
   </div>
 </header>
-<main class="wrap testing-page">
+<main class="wrap testing-page report">
   <section class="testing-intro" aria-labelledby="page-title">
-    <p class="eyebrow">Report in preparation</p>
-    <h1 class="h1" id="page-title">PBT devnet results</h1>
-    <p class="lead">This page will collect run-by-run verdicts, client pins, scenarios, and evidence. The detailed results are being prepared; the devnet repository currently provides the run instructions and recorded discussions.</p>
-    <p><a class="result-link" href="https://github.com/CPerezz/pbt-devnet">Read the PBT devnet repository</a></p>
-    <p><a href="../../performance-and-testing/">Performance and testing overview</a></p>
+    <p class="eyebrow">Small devnet · migration testing</p>
+    <h1 class="h1" id="page-title">PBT devnet<br><span class="glow">deepdive</span></h1>
+    <p class="lead">The devnet tests whether Ethereum clients agree when moving to the Partitioned Binary Tree (PBT), including through restarts, network splits, and reorgs.</p>
+    <p class="updated">Sources checked <time datetime="2026-11-30">30 November 2026</time>.</p>
+    <nav class="report-nav" aria-label="On this page"><a href="#setup">Setup</a><a href="#results">Results</a><a href="#pins">Client pins</a><a href="#run-devnet">Run and extend</a></nav>
+  </section>
+
+  <section class="report-section" id="setup" aria-labelledby="setup-title">
+    <p class="eyebrow">What the network exercises</p><h2 class="h2" id="setup-title">Setup</h2>
+    <p>Docker and Kurtosis run Geth, Erigon, Nethermind, and Besu with Lighthouse consensus clients. The devnet tests PBT from genesis, self-conversion, and snapshot import.</p>
+    <p><a href="https://github.com/CPerezz/pbt-devnet/blob/main/README.md">More info</a></p>
+    <figure class="migration-diagram"><div class="migration-steps"><div><span class="stage-label">Before the switch</span><strong>MPT chain</strong><p>The Merkle Patricia Trie (MPT) remains the canonical state commitment during preparation.</p></div><div><span class="stage-label">Prepare PBT</span><strong>Two routes</strong><p><b>Self-conversion:</b> build from local MPT state and preimages.<br><b>Snapshot import:</b> load a PBT snapshot and preimages.</p></div><div><span class="stage-label">At activation</span><strong>PBT state root</strong><p>The first block at the scheduled fork time uses the PBT root.</p></div></div><figcaption>Both routes belong to <a href="https://eips.ethereum.org/EIPS/eip-8347#process-overview">EIP-8347’s offline migration</a>: preparation happens outside consensus while the chain continues. Preimages are the original account addresses and storage-slot keys. After the dual-check verification, Block-Level Access List replay (BAL-replay) brings PBT state up to the chain tip.</figcaption></figure>
+    <div class="scenarios"><h3>Scenarios</h3><p>Each lap (a full test run) splits peers before, across, and after the fork, then checks chain recovery, root agreement, and orphaned fork blocks. It also tests restarts, code creation and sharing, delegation, account changes, and storage additions and deletions.</p></div>
+  </section>
+
+  <section class="report-section" id="results" aria-labelledby="results-title">
+    <h2 class="h2" id="results-title">Results</h2>
+    <div class="results-placeholder">
+      <p>Results will be added after a clean run.</p>
+    </div>
+    <!-- Fill after the clean run: run ID and date; devnet/verifier commit;
+         exact client commits and build overrides; scenarios covered (PBT from
+         genesis, self-conversion, snapshot import); PASS/FAIL/INCONCLUSIVE
+         counts and any gaps; links to summary, manifest, logs and artifacts. -->
+  </section>
+  <section class="report-section" id="pins" aria-labelledby="pins-title">
+    <h2 class="h2" id="pins-title">Client pins and build limits</h2>
+    <div class="results-placeholder">
+      <p>Client commits and build details will be added with the clean-run results.</p>
+    </div>
+    <!-- Fill with exact client commits, build settings, local overrides,
+         and any build limitations recorded for the clean run. -->
+  </section>
+  <section class="report-section run-guide" id="run-devnet" aria-labelledby="run-devnet-title">
+    <h2 class="h2" id="run-devnet-title">Run the devnet</h2>
+    <p>Install Docker, <a href="https://docs.kurtosis.com/install">Kurtosis</a> 1.20 or later, Python 3, Go, and JDK 25 for the Besu build. Keep Docker running, then clone the repository:</p>
+    <pre><code>git clone https://github.com/CPerezz/pbt-devnet.git
+cd pbt-devnet
+make help</code></pre>
+    <p>Choose one of the following. The targets build the required client images from the repository’s pinned sources.</p>
+    <div class="run-options">
+      <article><h3>PBT from genesis</h3><pre><code>make tree-at-genesis</code></pre><p>Start directly on PBT and follow the root monitor. Reorgs are enabled by default.</p></article>
+      <article><h3>Self-conversion</h3><pre><code>make migration</code></pre><p>Run the migration scenarios and verifier. For a shorter run, use <code>make migration-smoke</code>.</p></article>
+      <article><h3>Snapshot import</h3><pre><code>make migration-offline</code></pre><p>Export PBT snapshots and preimages, import them into other clients, and run the verifier.</p></article>
+    </div>
+    <p>In another terminal, use <code>make ui</code> for dashboard URLs, <code>make status</code> for client heads, and <code>make compare</code> to compare roots at the same blocks. <code>make down</code> stops and removes the devnet.</p>
+    <p>Migration runs save their verdicts in <code>/tmp/pbt-lap/summary.md</code>, alongside the manifest and logs. Set <code>OUT</code> to choose another output folder. Check PASS, FAIL, and INCONCLUSIVE results before reporting a run as successful.</p>
+    <p class="source-note">Commands above follow <code>main</code>. See the <a href="https://github.com/CPerezz/pbt-devnet/blob/main/README.md">README</a> and <a href="https://github.com/CPerezz/pbt-devnet/blob/main/Makefile">Makefile</a> for build instructions and options.</p>
+
+    <h3 class="extension-heading">Add nodes or another client</h3>
+    <div class="extension-options">
+      <article>
+        <h3>More nodes of a supported client</h3>
+        <p>Start with the PBT-from-genesis profile. Copy it, then duplicate an existing entry under <code>participants</code> for the client you want. Keep its image, consensus client, and required flags.</p>
+        <pre><code>cp args/tree-at-genesis.yaml args/custom.yaml
+# Edit participants in args/custom.yaml
+make up ENCLAVE=pbt-custom ARGS=args/custom.yaml</code></pre>
+        <p>This starts a custom network with a monitor, rather than a full migration test run. Use <code>ENCLAVE=pbt-custom</code> with commands such as <code>make ui</code> and <code>make down</code>.</p>
+        <p>For a migration profile, also review validator weights, node IDs in the partition schedule, and snapshot producer/consumer assignments. Adding a node changes the topology those tests rely on.</p>
+        <p><a href="https://github.com/CPerezz/pbt-devnet/blob/main/args/tree-at-genesis.yaml">Example node configuration</a> · <a href="https://github.com/CPerezz/pbt-devnet/blob/main/main.star">Network and migration configuration</a></p>
+      </article>
+      <article>
+        <h3>A new execution client</h3>
+        <p>A new client needs PBT support and integration with the devnet’s testing tools:</p>
+        <ol>
+          <li>Implement the scheduled MPT-to-PBT switch, including the devnet’s <code>binaryTrieTime</code> setting.</li>
+          <li>Add an adapter for migration progress and per-block shadow roots.</li>
+          <li>Register the client’s reorg and tree-retention behavior so the verifier knows what to check.</li>
+          <li>Add its image build, participant configuration, and entry in <code>MIGRATION_READY_CLIENTS</code>.</li>
+        </ol>
+        <p>Snapshot import also needs an importer and integration with the swap driver; support for the activation fork alone does not provide it.</p>
+        <p><a href="https://github.com/CPerezz/pbt-devnet/blob/main/README.md#adding-another-execution-client">Client integration guide</a> · <a href="https://github.com/CPerezz/pbt-devnet/blob/main/internal/migmon/registry.go">Client registry</a></p>
+      </article>
+    </div>
   </section>
 </main>
-<footer class="site-footer"><div class="wrap"><a href="../../">PBT Lab home</a> · <a href="https://eips.ethereum.org/EIPS/eip-8297">EIP-8297</a> · <a href="https://eips.ethereum.org/EIPS/eip-8347">EIP-8347</a></div></footer>
+<footer class="site-footer"><div class="wrap"><a href="../../">PBT Lab home</a> · <a href="https://eips.ethereum.org/EIPS/eip-8297">EIP-8297</a> · <a href="https://eips.ethereum.org/EIPS/eip-8347">EIP-8347</a> · <a href="https://github.com/CPerezz/pbt-website" target="_blank" rel="noopener">GitHub</a></div></footer>
 </body>
 </html>

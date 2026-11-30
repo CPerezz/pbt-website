@@ -16,8 +16,6 @@ for page in PAGES:
       <a href="{prefix}performance-and-testing/">Performance and testing</a>
       <a href="{prefix}offline-migration/">Offline migration</a>
       <a href="{prefix}design-notes/">Design notes</a>
-      <a href="https://eips.ethereum.org/EIPS/eip-8297" target="_blank" rel="noopener">EIP-8297</a>
-      <a href="https://github.com/CPerezz/pbt-website" target="_blank" rel="noopener">GitHub</a>
     </nav>
   </div>
 </header>'''
@@ -42,7 +40,7 @@ for page in PAGES:
             text = text.replace('<main>', '<main>\n' + local, 1)
     if 'href="' + prefix + 'site-header.css"' not in text:
         text = text.replace('</head>', f'<link rel="stylesheet" href="{prefix}site-header.css">\n<script src="{prefix}site-header.js" defer></script>\n</head>', 1)
-    footer = f'''<footer class="site-footer"><div class="wrap"><a href="{prefix}">PBT Lab home</a> · <a href="https://eips.ethereum.org/EIPS/eip-8297">EIP-8297</a> · <a href="https://eips.ethereum.org/EIPS/eip-8347">EIP-8347</a></div></footer>'''
+    footer = f'''<footer class="site-footer"><div class="wrap"><a href="{prefix}">PBT Lab home</a> · <a href="https://eips.ethereum.org/EIPS/eip-8297">EIP-8297</a> · <a href="https://eips.ethereum.org/EIPS/eip-8347">EIP-8347</a> · <a href="https://github.com/CPerezz/pbt-website" target="_blank" rel="noopener">GitHub</a></div></footer>'''
     # Keep benchmark data provenance in the page, separate from shared navigation.
     if '<div class="wrap" id="foot"></div>' in text:
         text = text.replace('</main>', '  <aside class="wrap benchmark-data" id="foot" aria-label="Data sources"></aside>\n</main>', 1)
