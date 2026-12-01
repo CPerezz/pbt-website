@@ -1,4 +1,9 @@
 {
+ "_export": {
+  "method": "Reviewed catalog export; connected execution chain and latest distinct mainnet window.",
+  "revision": 2,
+  "source_manifest_sha256": "858534f73e167391e9b34e45316d64a19be0e2d84fe5f5936850709fc9111c10"
+ },
  "_views": [
   "boundaries",
   "rpc_headers",
@@ -7,7 +12,10 @@
   "roots",
   "l1_roots",
   "workload_devnet",
-  "workload_mainnet"
+  "workload_mainnet",
+  "watch_samples",
+  "validation",
+  "selected_chain"
  ],
  "eip7870": {
   "attester_cpu": "8c / 16t",
@@ -31,12 +39,12 @@
  "load": {
   "eras": [
    {
-    "creates": 11.9,
+    "creates": 12.0,
     "id": "mainnet",
-    "label": "mainnet today",
+    "label": "mainnet · October 2026",
     "mgas": 30.4,
-    "txs": 249.3,
-    "writes": 834.0
+    "txs": 250.5,
+    "writes": 834.9
    },
    {
     "creates": 0.6,
@@ -51,7 +59,7 @@
     "id": "xen",
     "label": "XEN load, full blocks",
     "mgas": 193.2,
-    "txs": 1221.0,
+    "txs": 1226.2,
     "writes": 1955.9
    },
    {
@@ -66,18 +74,18 @@
   "hourly": [
    [
     1792659600,
-    1.64,
-    15.1
+    1.65,
+    15.27
    ],
    [
     1792663200,
-    6.65,
-    82.73
+    6.7,
+    83.75
    ],
    [
     1792666800,
     7.13,
-    85.78
+    86.39
    ],
    [
     1792670400,
@@ -87,17 +95,17 @@
    [
     1792674000,
     6.52,
-    80.62
+    80.71
    ],
    [
     1792677600,
-    6.53,
-    80.72
+    6.51,
+    80.69
    ],
    [
     1792681200,
-    6.55,
-    80.79
+    6.51,
+    80.53
    ],
    [
     1792684800,
@@ -131,8 +139,8 @@
    ],
    [
     1792706400,
-    5.59,
-    70.65
+    5.58,
+    70.81
    ],
    [
     1792710000,
@@ -141,8 +149,8 @@
    ],
    [
     1792713600,
-    5.57,
-    70.35
+    5.82,
+    73.72
    ],
    [
     1792717200,
@@ -191,8 +199,8 @@
    ],
    [
     1792749600,
-    6.46,
-    79.97
+    6.43,
+    79.67
    ],
    [
     1792753200,
@@ -211,13 +219,13 @@
    ],
    [
     1792764000,
-    6.45,
-    79.14
+    6.57,
+    80.69
    ],
    [
     1792767600,
-    6.48,
-    79.7
+    6.61,
+    81.57
    ],
    [
     1792771200,
@@ -401,8 +409,8 @@
    ],
    [
     1792900800,
-    7.61,
-    90.62
+    7.62,
+    90.83
    ],
    [
     1792904400,
@@ -411,13 +419,13 @@
    ],
    [
     1792908000,
-    7.63,
-    90.88
+    7.6,
+    90.56
    ],
    [
     1792911600,
-    7.87,
-    92.93
+    7.89,
+    93.15
    ],
    [
     1792915200,
@@ -556,8 +564,8 @@
    ],
    [
     1793012400,
-    12.74,
-    85.08
+    12.83,
+    85.99
    ],
    [
     1793016000,
@@ -566,8 +574,8 @@
    ],
    [
     1793019600,
-    8.74,
-    59.16
+    8.79,
+    59.58
    ],
    [
     1793023200,
@@ -682,7 +690,7 @@
    [
     1793102400,
     8.77,
-    52.08
+    52.39
    ],
    [
     1793106000,
@@ -1037,7 +1045,7 @@
    [
     1793358000,
     8.11,
-    52.02
+    52.37
    ],
    [
     1793361600,
@@ -1047,7 +1055,7 @@
    [
     1793365200,
     8.74,
-    52.36
+    52.48
    ],
    [
     1793368800,
@@ -1055,12 +1063,21 @@
     10.86
    ]
   ],
+  "mainnet_window": {
+   "first_block": 26258032,
+   "last_block": 26308431,
+   "mean_mgas": 30.37072298406746,
+   "t0": 1792791059,
+   "t1": 1793397719
+  },
   "mgas_s": {
    "after_fork": 7.2,
-   "before": 7.73,
+   "before": 7.74,
    "mainnet": 2.53,
    "under": 8.74
   },
+  "selected_blocks": 54420,
+  "selection": "Connected payload chain ending at the last block accepted by the most nodes; one observation per payload.",
   "synthetic_blocks": 50400,
   "xen_empty_share": 0.448
  },
@@ -1398,10 +1415,26 @@
    ]
   }
  ],
+ "observations": {
+  "execution_coverage": {
+   "besu-1": 0.9266,
+   "besu-2": 0.951,
+   "erigon-1": 0.9545,
+   "erigon-2": 0.8555,
+   "geth-1": 0.9427,
+   "geth-2": 0.8413,
+   "geth-3": 0.9425,
+   "nethermind-1": 0.9582,
+   "nethermind-2": 0.9586
+  },
+  "latency_response": "First engine response per node and selected payload; VALID responses only for latency charts.",
+  "watch_gap_h": 39.35,
+  "watch_gaps": 16
+ },
  "roots": {
   "comparisons": 34391,
   "divergences": 0,
-  "heights": 1478,
+  "heights": 1128,
   "per_host": {
    "besu-1": 1218,
    "besu-2": 1265,
@@ -1412,12 +1445,18 @@
    "geth-3": 1387,
    "nethermind-1": 828,
    "nethermind-2": 940
-  }
+  },
+  "samples": 1478
  },
  "state": {
   "accounts": 355000000,
   "anchor_block": 24453558,
   "anchor_root": "0x90fe96f02a1d1009e48ccfb82d15bdf5aa130907acd6c4ebe2f2624e5a911260",
+  "approximate": [
+   "accounts",
+   "slots",
+   "codes"
+  ],
   "codes": 2500000,
   "leaves": 3551663466,
   "slots": 1820000000,

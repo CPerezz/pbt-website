@@ -36,11 +36,11 @@ export const TERMS = {
   missed: 'Slots in which no block was produced. On a nine-validator devnet, one node down costs roughly one slot in nine.',
   xen: 'The storage-heavy load phase from 10-26: spamoor filled every other block to ~193 Mgas with ~2,000 storage writes and 222 contract creations each.',
   synthetic: 'The 50,400 blocks produced before the devnet opened (5,534 storage writes each) that every snapshot import had to replay to reach the head.',
-  fullblock: 'A block with at least 50 Mgas of gas used; latency figures use full blocks so empty blocks do not pull the medians down.',
+  fullblock: 'The state grid and hourly charts use blocks with at least 50 Mgas; the fork’s before/after comparison uses blocks above 150 Mgas. Only VALID first engine responses are timed.',
   mgasfrac: 'Median engine_newPayload time divided by the block\u2019s gas in MGas: processing cost per unit of work, comparable across load levels.',
   anon: GLOSSARY.anon,
   cap: 'The execution container\u2019s memory limit (cgroup): 16 GiB on five nodes, 32 GiB on four; the kernel kills the process when it is exceeded (OOM kill).',
-  eip7870: 'EIP-7870\u2019s hardware recommendations (March 2026): 32 GB RAM and 4 TB NVMe for a full node, 64 GB for an attester.',
+  eip7870: 'EIP-7870 recommends 32 GB RAM and 4 TB NVMe for a full node, 64 GB RAM for an attester. These are whole-machine budgets for the execution and consensus clients together.',
 };
 export const term = (key, text) => hover(h('span', { class: 'term' }, text ?? key), TERMS[key] ?? key);
 
@@ -54,16 +54,15 @@ export const dur = (sec) => {
   return hh ? `${hh}h${String(mm).padStart(2, '0')}m` : mm ? `${mm}m ${String(ss).padStart(2, '0')}s` : `${ss} s`;
 };
 
-// Nine-day clock controls: ▶/❚❚, scrubber, a date readout. t is seconds since T0.
+// Manual time selection for the memory chart; the overview is static.
 export function dayControls(clock, t0) {
-  const btn = h('button', { 'aria-label': 'Play or pause the nine days', onclick: () => clock.toggle() });
   const range = h('input', {
     type: 'range', min: 0, max: Math.ceil(clock.duration / 600) * 600, step: 600, value: 0, 'aria-label': 'Day and hour of the devnet',
     oninput: (e) => { const v = +e.target.value; clock.pause(); clock.seek(v); },
   });
   const t = h('span', { class: 't' });
-  clock.on((v) => { btn.textContent = clock.playing ? '❚❚' : '▶'; range.value = v; t.textContent = date(t0 + v); });
-  return h('div', { class: 'clock' }, btn, t, range, h('span', { class: 'lbl' }, `1 s = ${fmt.n(clock.speed / 3600, 1)} h · UTC`));
+  clock.on((v) => { range.value = v; t.textContent = date(t0 + v); });
+  return h('div', { class: 'clock' }, t, range, h('span', { class: 'lbl' }, 'Inspect a time · UTC'));
 }
 
 // Stats strip: [{ label, value: node|string, note? }] → a row of small panels.

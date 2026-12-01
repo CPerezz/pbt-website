@@ -1,28 +1,24 @@
 {
+ "_export": {
+  "method": "Reviewed catalog export; connected execution chain and latest distinct mainnet window.",
+  "revision": 2,
+  "source_manifest_sha256": "858534f73e167391e9b34e45316d64a19be0e2d84fe5f5936850709fc9111c10"
+ },
  "_views": [
   "h1_network_hourly",
   "h2_node_hourly",
   "h4_finality_network",
   "failures",
-  "k2_recovery"
+  "k2_recovery",
+  "network_events",
+  "execution_engine_new_payload",
+  "lifecycle"
  ],
  "fixes": [
   {
    "host": "besu-1",
    "label": "Besu 76a88a11: batched BAL catch-up",
    "t": 1792708440,
-   "url": null
-  },
-  {
-   "host": "erigon-2",
-   "label": "erigon build",
-   "t": 1792687920,
-   "url": null
-  },
-  {
-   "host": "erigon-1",
-   "label": "erigon build",
-   "t": 1792688160,
    "url": null
   },
   {
@@ -51,14 +47,14 @@
   },
   {
    "host": "erigon-1",
-   "label": "erigon build",
-   "t": 1793333400,
+   "label": "erigon d3ce394b",
+   "t": 1793284952,
    "url": null
   },
   {
    "host": "erigon-2",
-   "label": "erigon build",
-   "t": 1793333400,
+   "label": "erigon d3ce394b",
+   "t": 1793288248,
    "url": null
   },
   {
@@ -1513,8 +1509,8 @@
    "host": "besu-1",
    "kind": "jvm_heap_oom",
    "note": "java.lang.OutOfMemoryError: Java heap space",
-   "recovered_t": 1792715088,
-   "recovery_s": 118,
+   "recovered_t": 1792715112,
+   "recovery_s": 143,
    "t": 1792714970
   },
   {
@@ -1569,8 +1565,8 @@
    "host": "erigon-2",
    "kind": "segv",
    "note": "SIGSEGV: segmentation violation",
-   "recovered_t": 1792665624,
-   "recovery_s": 84,
+   "recovered_t": 1792665637,
+   "recovery_s": 97,
    "t": 1792665540
   },
   {
@@ -2921,8 +2917,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792682856,
-   "recovery_s": 36,
+   "recovered_t": 1792682859,
+   "recovery_s": 39,
    "t": 1792682820
   },
   {
@@ -2937,8 +2933,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792698816,
-   "recovery_s": 36,
+   "recovered_t": 1792698828,
+   "recovery_s": 48,
    "t": 1792698780
   },
   {
@@ -2985,8 +2981,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792725888,
-   "recovery_s": 78,
+   "recovered_t": 1792725913,
+   "recovery_s": 103,
    "t": 1792725810
   },
   {
@@ -3017,8 +3013,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792743360,
-   "recovery_s": 30,
+   "recovered_t": 1792743375,
+   "recovery_s": 45,
    "t": 1792743330
   },
   {
@@ -3049,8 +3045,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792764576,
-   "recovery_s": 36,
+   "recovered_t": 1792764589,
+   "recovery_s": 49,
    "t": 1792764540
   },
   {
@@ -3081,8 +3077,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792765272,
-   "recovery_s": 42,
+   "recovered_t": 1792765284,
+   "recovery_s": 54,
    "t": 1792765230
   },
   {
@@ -3097,8 +3093,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792765824,
-   "recovery_s": 54,
+   "recovered_t": 1792765836,
+   "recovery_s": 66,
    "t": 1792765770
   },
   {
@@ -3113,8 +3109,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792766184,
-   "recovery_s": 84,
+   "recovered_t": 1792766199,
+   "recovery_s": 99,
    "t": 1792766100
   },
   {
@@ -3129,8 +3125,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792766628,
-   "recovery_s": 168,
+   "recovered_t": 1792766641,
+   "recovery_s": 181,
    "t": 1792766460
   },
   {
@@ -3177,8 +3173,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792767516,
-   "recovery_s": 186,
+   "recovered_t": 1792767529,
+   "recovery_s": 199,
    "t": 1792767330
   },
   {
@@ -3193,8 +3189,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792767516,
-   "recovery_s": 36,
+   "recovered_t": 1792767529,
+   "recovery_s": 49,
    "t": 1792767480
   },
   {
@@ -3209,8 +3205,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792767852,
-   "recovery_s": 162,
+   "recovered_t": 1792767859,
+   "recovery_s": 169,
    "t": 1792767690
   },
   {
@@ -3225,8 +3221,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792767852,
-   "recovery_s": 42,
+   "recovered_t": 1792767859,
+   "recovery_s": 49,
    "t": 1792767810
   },
   {
@@ -3241,8 +3237,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792768068,
-   "recovery_s": 48,
+   "recovered_t": 1792768080,
+   "recovery_s": 60,
    "t": 1792768020
   },
   {
@@ -3257,8 +3253,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792768332,
-   "recovery_s": 132,
+   "recovered_t": 1792768345,
+   "recovery_s": 145,
    "t": 1792768200
   },
   {
@@ -3273,8 +3269,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792768332,
-   "recovery_s": 42,
+   "recovered_t": 1792768345,
+   "recovery_s": 55,
    "t": 1792768290
   },
   {
@@ -3289,8 +3285,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792768572,
-   "recovery_s": 42,
+   "recovered_t": 1792768584,
+   "recovery_s": 54,
    "t": 1792768530
   },
   {
@@ -3305,8 +3301,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792768776,
-   "recovery_s": 66,
+   "recovered_t": 1792768788,
+   "recovery_s": 78,
    "t": 1792768710
   },
   {
@@ -3321,8 +3317,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792768980,
-   "recovery_s": 60,
+   "recovered_t": 1792768992,
+   "recovery_s": 72,
    "t": 1792768920
   },
   {
@@ -3369,8 +3365,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792769796,
-   "recovery_s": 186,
+   "recovered_t": 1792769809,
+   "recovery_s": 199,
    "t": 1792769610
   },
   {
@@ -3385,8 +3381,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792769796,
-   "recovery_s": 96,
+   "recovered_t": 1792769809,
+   "recovery_s": 109,
    "t": 1792769700
   },
   {
@@ -3417,8 +3413,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792770192,
-   "recovery_s": 132,
+   "recovered_t": 1792770205,
+   "recovery_s": 145,
    "t": 1792770060
   },
   {
@@ -3433,8 +3429,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792770192,
-   "recovery_s": 42,
+   "recovered_t": 1792770205,
+   "recovery_s": 55,
    "t": 1792770150
   },
   {
@@ -3449,8 +3445,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792770516,
-   "recovery_s": 156,
+   "recovered_t": 1792770541,
+   "recovery_s": 181,
    "t": 1792770360
   },
   {
@@ -3465,8 +3461,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792770516,
-   "recovery_s": 66,
+   "recovered_t": 1792770541,
+   "recovery_s": 91,
    "t": 1792770450
   },
   {
@@ -3481,8 +3477,8 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1792770804,
-   "recovery_s": 54,
+   "recovered_t": 1792770816,
+   "recovery_s": 66,
    "t": 1792770750
   },
   {
@@ -3497,24 +3493,63 @@
    "host": "nethermind-1",
    "kind": "oom_kill",
    "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-   "recovered_t": 1793014260,
-   "recovery_s": 90,
+   "recovered_t": 1793014272,
+   "recovery_s": 102,
    "t": 1793014170
   }
  ],
  "pause": {
   "down": [
+   "erigon-1",
+   "erigon-2",
    "geth-1",
    "geth-2",
-   "geth-3",
-   "erigon-1",
-   "erigon-2"
+   "geth-3"
   ],
+  "duration_s": 3456,
   "epochs": 12,
-  "from": 1793275800,
-  "participation_min": 0.22,
-  "to": 1793279280,
+  "from": 1793275919,
+  "participation_hourly_min": 0.217,
+  "to": 1793279375,
   "validating": 4
+ },
+ "pause_definition": "At least three epochs (19.2 minutes) between new finalized checkpoints; times are first-seen sentry events.",
+ "pauses": [
+  {
+   "down": [
+    "besu-1",
+    "erigon-1",
+    "erigon-2"
+   ],
+   "duration_s": 1536,
+   "epochs": 7,
+   "from": 1792708367,
+   "participation_hourly_min": 0.667,
+   "to": 1792709903,
+   "validating": 6
+  },
+  {
+   "down": [
+    "erigon-1",
+    "erigon-2",
+    "geth-1",
+    "geth-2",
+    "geth-3"
+   ],
+   "duration_s": 3456,
+   "epochs": 12,
+   "from": 1793275919,
+   "participation_hourly_min": 0.217,
+   "to": 1793279375,
+   "validating": 4
+  }
+ ],
+ "rejected_payloads": {
+  "heights": 43,
+  "reason": "State-root validation errors; early rejected payloads, separate from the sampled PBT-root comparisons.",
+  "responses": 392,
+  "t0": 1792660380,
+  "t1": 1792670148
  },
  "totals": {
   "corr": 0.98,
@@ -3529,15 +3564,15 @@
   "besu-1": [
    [
     1792659600,
-    0.93
+    0.96
    ],
    [
     1792663200,
-    0.889
+    0.934
    ],
    [
     1792666800,
-    0.86
+    0.921
    ],
    [
     1792670400,
@@ -4323,15 +4358,15 @@
   "besu-2": [
    [
     1792659600,
-    0.926
+    0.956
    ],
    [
     1792663200,
-    0.889
+    0.934
    ],
    [
     1792666800,
-    0.86
+    0.921
    ],
    [
     1792670400,
@@ -5117,15 +5152,15 @@
   "erigon-1": [
    [
     1792659600,
-    0.926
+    0.956
    ],
    [
     1792663200,
-    0.848
+    0.893
    ],
    [
     1792666800,
-    0.836
+    0.897
    ],
    [
     1792670400,
@@ -5801,11 +5836,11 @@
    ],
    [
     1793275200,
-    0.348
+    0.0
    ],
    [
     1793278800,
-    0.269
+    0.0
    ],
    [
     1793282400,
@@ -5911,15 +5946,15 @@
   "erigon-2": [
    [
     1792659600,
-    0.93
+    0.96
    ],
    [
     1792663200,
-    0.844
+    0.886
    ],
    [
     1792666800,
-    0.808
+    0.873
    ],
    [
     1792670400,
@@ -6595,19 +6630,19 @@
    ],
    [
     1793275200,
-    0.348
+    0.0
    ],
    [
     1793278800,
-    0.278
+    0.0
    ],
    [
     1793282400,
-    0.133
+    0.0
    ],
    [
     1793286000,
-    0.066
+    0.0
    ],
    [
     1793289600,
@@ -6705,15 +6740,15 @@
   "geth-1": [
    [
     1792659600,
-    0.926
+    0.956
    ],
    [
     1792663200,
-    0.889
+    0.934
    ],
    [
     1792666800,
-    0.86
+    0.921
    ],
    [
     1792670400,
@@ -7499,15 +7534,15 @@
   "geth-2": [
    [
     1792659600,
-    0.93
+    0.96
    ],
    [
     1792663200,
-    0.889
+    0.934
    ],
    [
     1792666800,
-    0.86
+    0.921
    ],
    [
     1792670400,
@@ -8293,15 +8328,15 @@
   "geth-3": [
    [
     1792659600,
-    0.93
+    0.96
    ],
    [
     1792663200,
-    0.889
+    0.934
    ],
    [
     1792666800,
-    0.86
+    0.921
    ],
    [
     1792670400,
@@ -9087,15 +9122,15 @@
   "nethermind-1": [
    [
     1792659600,
-    0.926
+    0.956
    ],
    [
     1792663200,
-    0.893
+    0.934
    ],
    [
     1792666800,
-    0.86
+    0.921
    ],
    [
     1792670400,
@@ -9881,15 +9916,15 @@
   "nethermind-2": [
    [
     1792659600,
-    0.926
+    0.956
    ],
    [
     1792663200,
-    0.896
+    0.934
    ],
    [
     1792666800,
-    0.86
+    0.921
    ],
    [
     1792670400,

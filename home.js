@@ -30,7 +30,6 @@ if (root) {
       h('div', { class: 'row', style: 'justify-content:space-between;align-items:baseline;margin-bottom:16px' },
         h('span', { class: 'lbl' }, 'Snapshot import → head'), h('span', { class: 'chip' }, 'Rehearsal · October 2026')),
       h('div', { style: 'display:flex;flex-direction:column;gap:14px;margin-bottom:14px' }, ...bars),
-      h('p', { class: 'cap' }, 'Best recorded import per client, including replay; hosts and memory caps differ. Erigon used dual commitment.'),
     );
   } catch (e) {
     console.error('race tile:', e);

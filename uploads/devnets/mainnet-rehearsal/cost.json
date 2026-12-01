@@ -1,18 +1,42 @@
 {
+ "_export": {
+  "method": "Reviewed catalog export; connected execution chain and latest distinct mainnet window.",
+  "revision": 2,
+  "source_manifest_sha256": "858534f73e167391e9b34e45316d64a19be0e2d84fe5f5936850709fc9111c10"
+ },
  "_views": [
   "c0_states",
   "resources",
   "failures",
   "c1_run_resources",
-  "n1_fork"
+  "n1_fork",
+  "internals"
  ],
+ "binary_only_from": {
+  "besu-1": 1793268000,
+  "besu-2": 1793268000,
+  "erigon-1": 1793284980,
+  "erigon-2": 1793288280,
+  "geth-1": 1793354100,
+  "geth-2": 1793360880,
+  "geth-3": 1793354220,
+  "nethermind-1": 1793268000,
+  "nethermind-2": 1793268000
+ },
  "disk": {
   "eip7870_tib": 3.64,
   "fitted_tib": 2.31,
+  "growth_definition": "Peak datadir during build and replay minus the last datadir sample at or before the run start. Migration-input files are separate; the observed increase includes ongoing chain growth and database housekeeping.",
   "runs": [
    {
+    "baseline_age_s": 17.094,
+    "baseline_t": 1792661910,
+    "before_datadir_gib": 1386.0,
     "input_gib": 162.8,
+    "peak_datadir_gib": 1595.6,
     "peak_datadir_tib": 1.56,
+    "peak_growth_fraction": 0.151,
+    "peak_growth_gib": 209.7,
     "released_gib": 376,
     "run_id": "geth-1/import",
     "scratch_gib": 209.7,
@@ -20,8 +44,14 @@
     "written_replay_gib": 449.1
    },
    {
+    "baseline_age_s": 0.375,
+    "baseline_t": 1792663050,
+    "before_datadir_gib": 1224.1,
     "input_gib": 62.3,
+    "peak_datadir_gib": 1628.7,
     "peak_datadir_tib": 1.59,
+    "peak_growth_fraction": 0.33,
+    "peak_growth_gib": 404.6,
     "released_gib": 354,
     "run_id": "geth-3/self",
     "scratch_gib": 404.6,
@@ -29,8 +59,14 @@
     "written_replay_gib": 1.7
    },
    {
+    "baseline_age_s": 4.593,
+    "baseline_t": 1792756560,
+    "before_datadir_gib": 1317.6,
     "input_gib": 162.8,
+    "peak_datadir_gib": 1551.4,
     "peak_datadir_tib": 1.52,
+    "peak_growth_fraction": 0.177,
+    "peak_growth_gib": 233.8,
     "released_gib": 7,
     "run_id": "nethermind-1/import",
     "scratch_gib": 203.9,
@@ -38,8 +74,14 @@
     "written_replay_gib": 547.5
    },
    {
+    "baseline_age_s": 22.552,
+    "baseline_t": 1793060970,
+    "before_datadir_gib": 1559.4,
     "input_gib": 162.8,
+    "peak_datadir_gib": 1755.5,
     "peak_datadir_tib": 1.71,
+    "peak_growth_fraction": 0.126,
+    "peak_growth_gib": 196.1,
     "released_gib": 7,
     "run_id": "nethermind-1/self",
     "scratch_gib": 196.1,
@@ -47,8 +89,14 @@
     "written_replay_gib": 10.2
    },
    {
+    "baseline_age_s": 29.503,
+    "baseline_t": 1792743150,
+    "before_datadir_gib": 1131.7,
     "input_gib": 162.8,
+    "peak_datadir_gib": 1451.8,
     "peak_datadir_tib": 1.42,
+    "peak_growth_fraction": 0.283,
+    "peak_growth_gib": 320.1,
     "released_gib": 216,
     "run_id": "besu-1/import",
     "scratch_gib": 320.1,
@@ -56,8 +104,14 @@
     "written_replay_gib": 395.7
    },
    {
+    "baseline_age_s": 6.565,
+    "baseline_t": 1793077650,
+    "before_datadir_gib": 1158.0,
     "input_gib": 162.8,
+    "peak_datadir_gib": 1384.9,
     "peak_datadir_tib": 1.35,
+    "peak_growth_fraction": 0.196,
+    "peak_growth_gib": 226.9,
     "released_gib": 216,
     "run_id": "besu-1/self",
     "scratch_gib": 226.9,
@@ -150,11 +204,11 @@
   },
   "erigon-1": {
    "binary only": {
-    "cpu_cores": 0.9,
-    "disk_busy": 0.035,
-    "hours": 28.2,
-    "io_wait": 0.009,
-    "mem_p95": 0.53
+    "cpu_cores": 0.8,
+    "disk_busy": 0.038,
+    "hours": 23.5,
+    "io_wait": 0.01,
+    "mem_p95": 0.512
    },
    "one tree": {
     "cpu_cores": 2.3,
@@ -180,10 +234,10 @@
   },
   "erigon-2": {
    "binary only": {
-    "cpu_cores": 1.1,
-    "disk_busy": 0.119,
-    "hours": 28.2,
-    "io_wait": 0.035,
+    "cpu_cores": 1.0,
+    "disk_busy": 0.142,
+    "hours": 22.6,
+    "io_wait": 0.042,
     "mem_p95": 0.778
    },
    "one tree": {
@@ -210,11 +264,11 @@
   },
   "geth-1": {
    "binary only": {
-    "cpu_cores": 1.3,
-    "disk_busy": 0.021,
-    "hours": 28.2,
-    "io_wait": 0.003,
-    "mem_p95": 0.152
+    "cpu_cores": 0.8,
+    "disk_busy": 0.018,
+    "hours": 4.3,
+    "io_wait": 0.002,
+    "mem_p95": 0.121
    },
    "migrating": {
     "cpu_cores": 5.0,
@@ -254,11 +308,11 @@
   },
   "geth-2": {
    "binary only": {
-    "cpu_cores": 1.8,
-    "disk_busy": 0.067,
-    "hours": 28.2,
-    "io_wait": 0.009,
-    "mem_p95": 0.224
+    "cpu_cores": 0.7,
+    "disk_busy": 0.016,
+    "hours": 2.4,
+    "io_wait": 0.002,
+    "mem_p95": 0.163
    },
    "migrating": {
     "cpu_cores": 5.3,
@@ -291,11 +345,11 @@
   },
   "geth-3": {
    "binary only": {
-    "cpu_cores": 1.3,
-    "disk_busy": 0.018,
-    "hours": 28.2,
+    "cpu_cores": 0.8,
+    "disk_busy": 0.015,
+    "hours": 4.2,
     "io_wait": 0.002,
-    "mem_p95": 0.161
+    "mem_p95": 0.115
    },
    "migrating": {
     "cpu_cores": 5.2,
@@ -41523,6 +41577,194 @@
    ]
   }
  },
+ "memory_summary": [
+  {
+   "cache_gib": 8.5,
+   "cl_rss_gib": 2.4,
+   "components": [
+    {
+     "label": "Direct buffers",
+     "p95_gib": 0.0
+    },
+    {
+     "label": "JVM heap",
+     "p95_gib": 4.6
+    },
+    {
+     "label": "JVM non-heap",
+     "p95_gib": 0.1
+    }
+   ],
+   "host": "besu-1",
+   "rss_gib": 12.4,
+   "usage_gib": 16.0,
+   "working_set_gib": 13.6
+  },
+  {
+   "cache_gib": 13.5,
+   "cl_rss_gib": 2.5,
+   "components": [
+    {
+     "label": "Direct buffers",
+     "p95_gib": 0.0
+    },
+    {
+     "label": "JVM heap",
+     "p95_gib": 11.1
+    },
+    {
+     "label": "JVM non-heap",
+     "p95_gib": 0.1
+    }
+   ],
+   "host": "besu-2",
+   "rss_gib": 27.5,
+   "usage_gib": 32.0,
+   "working_set_gib": 29.1
+  },
+  {
+   "cache_gib": 21.9,
+   "cl_rss_gib": 2.3,
+   "components": [
+    {
+     "label": "Go heap in use",
+     "p95_gib": 12.5
+    },
+    {
+     "label": "Go system",
+     "p95_gib": 20.4
+    }
+   ],
+   "host": "erigon-1",
+   "rss_gib": 15.3,
+   "usage_gib": 32.0,
+   "working_set_gib": 24.5
+  },
+  {
+   "cache_gib": 6.9,
+   "cl_rss_gib": 2.3,
+   "components": [
+    {
+     "label": "Go heap in use",
+     "p95_gib": 11.2
+    },
+    {
+     "label": "Go system",
+     "p95_gib": 15.6
+    }
+   ],
+   "host": "erigon-2",
+   "rss_gib": 12.5,
+   "usage_gib": 16.0,
+   "working_set_gib": 15.2
+  },
+  {
+   "cache_gib": 4.3,
+   "cl_rss_gib": 2.2,
+   "components": [
+    {
+     "label": "Go held",
+     "p95_gib": 11.3
+    },
+    {
+     "label": "Go used",
+     "p95_gib": 7.8
+    }
+   ],
+   "host": "geth-1",
+   "rss_gib": 14.4,
+   "usage_gib": 15.8,
+   "working_set_gib": 15.3
+  },
+  {
+   "cache_gib": 19.5,
+   "cl_rss_gib": 2.1,
+   "components": [
+    {
+     "label": "Go held",
+     "p95_gib": 10.6
+    },
+    {
+     "label": "Go used",
+     "p95_gib": 7.9
+    }
+   ],
+   "host": "geth-2",
+   "rss_gib": 14.7,
+   "usage_gib": 31.7,
+   "working_set_gib": 22.6
+  },
+  {
+   "cache_gib": 5.2,
+   "cl_rss_gib": 2.0,
+   "components": [
+    {
+     "label": "Go held",
+     "p95_gib": 10.3
+    },
+    {
+     "label": "Go used",
+     "p95_gib": 7.5
+    }
+   ],
+   "host": "geth-3",
+   "rss_gib": 14.2,
+   "usage_gib": 15.7,
+   "working_set_gib": 15.4
+  },
+  {
+   "cache_gib": 4.5,
+   "cl_rss_gib": 2.3,
+   "components": [
+    {
+     "label": ".NET managed",
+     "p95_gib": 6.0
+    },
+    {
+     "label": "RocksDB cache",
+     "p95_gib": 1.0
+    },
+    {
+     "label": "PBT index/filter",
+     "p95_gib": 3.1
+    },
+    {
+     "label": "PBT memtables",
+     "p95_gib": 0.4
+    }
+   ],
+   "host": "nethermind-1",
+   "rss_gib": 14.9,
+   "usage_gib": 16.0,
+   "working_set_gib": 15.6
+  },
+  {
+   "cache_gib": 4.1,
+   "cl_rss_gib": 2.1,
+   "components": [
+    {
+     "label": ".NET managed",
+     "p95_gib": 13.7
+    },
+    {
+     "label": "RocksDB cache",
+     "p95_gib": 8.1
+    },
+    {
+     "label": "PBT index/filter",
+     "p95_gib": 3.1
+    },
+    {
+     "label": "PBT memtables",
+     "p95_gib": 0.4
+    }
+   ],
+   "host": "nethermind-2",
+   "rss_gib": 29.6,
+   "usage_gib": 32.0,
+   "working_set_gib": 31.0
+  }
+ ],
  "states": [
   "one tree",
   "migrating",

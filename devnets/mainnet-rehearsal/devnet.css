@@ -1,4 +1,6 @@
 /* Devnet pages: bench.css tokens, plus the devnet idioms (stats strip, lanes, heat grid, ledger, cards). */
+:root { --report-text-width: 920px }
+main p, .reading, .explain, #intro .lead { max-width: var(--report-text-width) }
 .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 22px 0 }
 .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0 }
 .stat .big { font-size: 30px; color: var(--ink); white-space: nowrap }
@@ -6,7 +8,7 @@
 .stat .note { font-size: 11px; color: var(--muted); line-height: 1.4 }
 .status { display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(240,80,74,.5); color: var(--red); border-radius: 999px; padding: 2px 10px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase }
 .status .dot { background: var(--red) }
-.reading { max-width: 920px; margin: 18px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink2); text-wrap: pretty }
+.reading { margin: 18px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink2); text-wrap: pretty }
 .reading b { color: var(--ink) }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--ink2); align-items: center }
 .legend .sw { display: inline-block; width: 14px; height: 9px; border-radius: 2px; vertical-align: -1px; margin-right: 5px }
@@ -33,5 +35,53 @@
 .slider input[type=range] { flex: 1; min-width: 160px; accent-color: var(--green) }
 .slider .t { font-family: VT323, monospace; font-size: 24px; color: var(--green); min-width: 80px }
 .k { color: var(--muted) }
+.report-details { margin: 20px 0; border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; color: var(--ink2); font-size: 13px; line-height: 1.65 }
+.report-details summary { cursor: pointer; color: var(--ink); font-size: 14px; font-weight: 500 }
+.report-details[open] summary { margin-bottom: 14px }
+.report-details p { max-width: var(--report-text-width) }
+.report-details li + li { margin-top: 8px }
+.methods-note { font-size: 12px; line-height: 1.6; color: var(--muted); margin: 12px 0 }
+.reading, .explain, #intro .lead { font-size: 1rem; line-height: 1.65 }
+.card b, .card p { font-size: 1rem; line-height: 1.6 }
+.stat .lbl { white-space: normal; overflow-wrap: anywhere }
+.results-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 24px }
+.result-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px }
+.result-panel h2 { margin: 0; color: var(--ink); font-size: 16px; line-height: 1.4; font-weight: 500 }
+.result-panel p { margin: 0; color: var(--ink2); font-size: 1rem; line-height: 1.65 }
+.result-value { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font: 36px/1.05 VT323, monospace; color: var(--green) }
+.result-unit { font: 14px/1.4 'IBM Plex Mono', monospace; color: var(--muted) }
+.result-bars { display: grid; gap: 8px }
+.result-visual { min-height: 100px }
+.result-bar-row { display: grid; grid-template-columns: 118px minmax(30px, 1fr) 112px; align-items: center; gap: 12px; min-width: 0; font-size: 14px }
+.result-bar-row > .num { text-align: right; white-space: nowrap }
+.result-client { display: inline-flex; align-items: center; gap: 7px; min-width: 0 }
+.result-bar-track { display: block; height: 8px; background: rgba(226,230,226,.09); border-radius: 4px; overflow: hidden }
+.result-bar-fill { display: block; height: 100%; border-radius: inherit }
+.result-more { margin-top: auto; width: fit-content; font-size: 14px }
+.result-nodes { display: flex; align-items: center; align-content: center; flex-wrap: wrap; gap: 8px; padding: 12px 0 }
+.result-node { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 34px }
+.result-node-check { position: absolute; bottom: -4px; right: -3px; color: var(--green); font-size: 14px }
+.result-storage { display: grid; gap: 8px; padding: 2px 0 }
+.result-storage-stack { display: flex }
+.result-storage-stack .result-bar-fill { border-radius: 0 }
+.result-storage-before { background: var(--muted); opacity: .45 }
+.result-storage-unmeasured { background: transparent; border: 1px dashed var(--muted); opacity: .45 }
+.result-storage-labels, .result-memory { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 14px; color: var(--ink2) }
+.result-memory { padding-top: 4px }
+.result-chart-label { color: var(--muted); font-size: 12px }
+.result-range-track { display: flex }
+.result-range-track .result-bar-fill { border-radius: 0 }
+#intro .lead { margin: 18px 0 0; color: var(--ink2) }
+.report-nav { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 28px; font-size: 14px; line-height: 1.5 }
+.setup-state-counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 18px 0 0 }
+.setup-state-counts dt { color: var(--muted); font-size: 12px; margin-bottom: 8px }
+.setup-state-counts dd { margin: 0; font: 28px/1.15 VT323, monospace }
+@media (max-width: 900px) { .results-summary { grid-template-columns: 1fr } }
+@media (max-width: 600px) {
+  .result-panel { padding: 16px }
+  .result-value { font-size: 32px }
+  .result-bar-row { grid-template-columns: 105px minmax(12px, 1fr) 86px; gap: 8px; font-size: 12px }
+  .setup-state-counts { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
 @media (max-width: 900px) { .cards { grid-template-columns: 1fr } .budget { grid-template-columns: 1fr } }
 @media (max-width: 760px) { .ledger { display: block; overflow-x: auto; white-space: nowrap } }

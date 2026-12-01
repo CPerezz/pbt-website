@@ -1,4 +1,9 @@
 {
+ "_export": {
+  "method": "Reviewed catalog export; connected execution chain and latest distinct mainnet window.",
+  "revision": 2,
+  "source_manifest_sha256": "858534f73e167391e9b34e45316d64a19be0e2d84fe5f5936850709fc9111c10"
+ },
  "_views": [
   "blocks_node",
   "n1_fork",
@@ -8,100 +13,145 @@
  ],
  "after": {
   "besu-1": {
-   "build": "unchanged",
+   "build": "cc56425",
+   "build_post": "cc56425",
+   "build_pre": "cc56425",
    "cap_post_gib": 16,
    "disk_released_gib": 216,
    "post_blocks": 631,
    "post_ms": 177,
+   "post_p95_ms": 252,
+   "pre_blocks": 655,
    "pre_ms": 183,
+   "pre_p95_ms": 259,
    "ratio": 0.97,
    "rss_post_gib": 6.2,
    "rss_pre_gib": 7.6
   },
   "besu-2": {
-   "build": "unchanged",
+   "build": "cd2e227",
+   "build_post": "cd2e227",
+   "build_pre": "cd2e227",
    "cap_post_gib": 32,
    "disk_released_gib": 222,
    "post_blocks": 631,
    "post_ms": 167,
+   "post_p95_ms": 234,
+   "pre_blocks": 655,
    "pre_ms": 187,
+   "pre_p95_ms": 248,
    "ratio": 0.89,
    "rss_post_gib": 13.1,
    "rss_pre_gib": 18.4
   },
   "erigon-1": {
-   "build": "unchanged",
+   "build": "fb9da7fd → d3ce394b",
+   "build_post": "d3ce394b",
+   "build_pre": "fb9da7fd",
    "cap_post_gib": 32,
    "disk_released_gib": 3,
    "post_blocks": 631,
    "post_ms": 246,
+   "post_p95_ms": 386,
+   "pre_blocks": 655,
    "pre_ms": 260,
+   "pre_p95_ms": 399,
    "ratio": 0.95,
    "rss_post_gib": 13.6,
    "rss_pre_gib": 14.1
   },
   "erigon-2": {
-   "build": "unchanged",
+   "build": "fb9da7fd → d3ce394b",
+   "build_post": "d3ce394b",
+   "build_pre": "fb9da7fd",
    "cap_post_gib": 16,
    "disk_released_gib": 2,
    "post_blocks": 631,
    "post_ms": 412,
+   "post_p95_ms": 798,
+   "pre_blocks": 655,
    "pre_ms": 343,
+   "pre_p95_ms": 617,
    "ratio": 1.2,
    "rss_post_gib": 11.6,
    "rss_pre_gib": 12.4
   },
   "geth-1": {
-   "build": "fixed build #80–#82",
+   "build": "91b1f422 → fb992547",
+   "build_post": "fb992547",
+   "build_pre": "91b1f422",
    "cap_post_gib": 64,
    "disk_released_gib": 376,
    "post_blocks": 631,
    "post_ms": 612,
+   "post_p95_ms": 765,
+   "pre_blocks": 655,
    "pre_ms": 197,
+   "pre_p95_ms": 289,
    "ratio": 3.11,
    "rss_post_gib": 9.2,
    "rss_pre_gib": 13.9
   },
   "geth-2": {
-   "build": "#83 (last 3 h)",
+   "build": "91b1f422 → fb992547",
+   "build_post": "fb992547",
+   "build_pre": "91b1f422",
    "cap_post_gib": 64,
    "disk_released_gib": 361,
    "post_blocks": 398,
    "post_ms": 516,
+   "post_p95_ms": 752,
+   "pre_blocks": 655,
    "pre_ms": 167,
+   "pre_p95_ms": 258,
    "ratio": 3.09,
    "rss_post_gib": 9.3,
    "rss_pre_gib": 13.9
   },
   "geth-3": {
-   "build": "fixed build #80–#82",
+   "build": "91b1f422 → fb992547",
+   "build_post": "fb992547",
+   "build_pre": "91b1f422",
    "cap_post_gib": 64,
    "disk_released_gib": 354,
    "post_blocks": 631,
    "post_ms": 566,
+   "post_p95_ms": 695,
+   "pre_blocks": 655,
    "pre_ms": 218,
+   "pre_p95_ms": 291,
    "ratio": 2.6,
    "rss_post_gib": 9.5,
    "rss_pre_gib": 13.9
   },
   "nethermind-1": {
-   "build": "unchanged",
+   "build": "f609f2fd → afc0e1f9",
+   "build_post": "afc0e1f9",
+   "build_pre": "f609f2fd",
    "cap_post_gib": 16,
    "disk_released_gib": 7,
    "post_blocks": 631,
    "post_ms": 72,
+   "post_p95_ms": 88,
+   "pre_blocks": 655,
    "pre_ms": 96,
+   "pre_p95_ms": 117,
    "ratio": 0.75,
    "rss_post_gib": 13.6,
    "rss_pre_gib": 14.4
   },
   "nethermind-2": {
-   "build": "unchanged",
+   "build": "f4e29519 → afc0e1f9",
+   "build_post": "afc0e1f9",
+   "build_pre": "f4e29519",
    "cap_post_gib": 32,
    "disk_released_gib": 9,
    "post_blocks": 631,
    "post_ms": 43,
+   "post_p95_ms": 58,
+   "pre_blocks": 653,
    "pre_ms": 59,
+   "pre_p95_ms": 76,
    "ratio": 0.73,
    "rss_post_gib": 25.0,
    "rss_pre_gib": 29.2
@@ -110,6 +160,17 @@
  "boundary": {
   "missed_slots": 0,
   "participation": 1.0
+ },
+ "cost_windows": {
+  "min_gas_exclusive": 150000000,
+  "post": [
+   1793355060,
+   1793369520
+  ],
+  "pre": [
+   1793182260,
+   1793196660
+  ]
  },
  "first10": {
   "besu-1": {
@@ -2688,39 +2749,39 @@
    ],
    [
     10860,
-    80
+    null
    ],
    [
     10980,
-    53
+    null
    ],
    [
     11100,
-    50
+    null
    ],
    [
     11220,
-    92
+    null
    ],
    [
     11340,
-    82
+    null
    ],
    [
     11460,
-    84
+    null
    ],
    [
     11580,
-    79
+    null
    ],
    [
     11700,
-    62
+    null
    ],
    [
     11820,
-    76
+    null
    ],
    [
     11940,
@@ -2728,23 +2789,23 @@
    ],
    [
     12060,
-    16
+    null
    ],
    [
     12180,
-    92
+    null
    ],
    [
     12300,
-    19
+    null
    ],
    [
     12420,
-    19
+    null
    ],
    [
     12540,
-    10
+    null
    ],
    [
     12660,
@@ -2752,51 +2813,51 @@
    ],
    [
     12780,
-    9
+    null
    ],
    [
     12900,
-    22
+    null
    ],
    [
     13020,
-    11
+    null
    ],
    [
     13140,
-    14
+    null
    ],
    [
     13260,
-    17
+    null
    ],
    [
     13380,
-    12
+    null
    ],
    [
     13500,
-    11
+    null
    ],
    [
     13620,
-    10
+    null
    ],
    [
     13740,
-    10
+    null
    ],
    [
     13860,
-    13
+    null
    ],
    [
     13980,
-    16
+    null
    ],
    [
     14100,
-    15
+    null
    ],
    [
     14220,
@@ -2804,15 +2865,15 @@
    ],
    [
     14340,
-    50
+    null
    ],
    [
     14460,
-    11
+    null
    ],
    [
     14580,
-    9
+    null
    ],
    [
     14700,
@@ -2820,39 +2881,39 @@
    ],
    [
     14820,
-    9
+    null
    ],
    [
     14940,
-    9
+    null
    ],
    [
     15060,
-    12
+    null
    ],
    [
     15180,
-    8
+    null
    ],
    [
     15300,
-    9
+    null
    ],
    [
     15420,
-    13
+    null
    ],
    [
     15540,
-    8
+    null
    ],
    [
     15660,
-    10
+    null
    ],
    [
     15780,
-    7
+    null
    ],
    [
     15900,
@@ -2860,11 +2921,11 @@
    ],
    [
     16020,
-    10
+    null
    ],
    [
     16140,
-    12
+    null
    ],
    [
     16260,
@@ -2872,51 +2933,51 @@
    ],
    [
     16380,
-    12
+    null
    ],
    [
     16500,
-    11
+    null
    ],
    [
     16620,
-    10
+    null
    ],
    [
     16740,
-    10
+    null
    ],
    [
     16860,
-    9
+    null
    ],
    [
     16980,
-    13
+    null
    ],
    [
     17100,
-    22
+    null
    ],
    [
     17220,
-    13
+    null
    ],
    [
     17340,
-    10
+    null
    ],
    [
     17460,
-    10
+    null
    ],
    [
     17580,
-    12
+    null
    ],
    [
     17700,
-    14
+    null
    ],
    [
     17820,
@@ -3650,39 +3711,39 @@
    ],
    [
     10860,
-    86
+    null
    ],
    [
     10980,
-    104
+    null
    ],
    [
     11100,
-    88
+    null
    ],
    [
     11220,
-    118
+    null
    ],
    [
     11340,
-    67
+    null
    ],
    [
     11460,
-    109
+    null
    ],
    [
     11580,
-    97
+    null
    ],
    [
     11700,
-    74
+    null
    ],
    [
     11820,
-    206
+    null
    ],
    [
     11940,
@@ -3690,23 +3751,23 @@
    ],
    [
     12060,
-    27
+    null
    ],
    [
     12180,
-    93
+    null
    ],
    [
     12300,
-    33
+    null
    ],
    [
     12420,
-    26
+    null
    ],
    [
     12540,
-    20
+    null
    ],
    [
     12660,
@@ -3714,47 +3775,47 @@
    ],
    [
     12780,
-    16
+    null
    ],
    [
     12900,
-    26
+    null
    ],
    [
     13020,
-    20
+    null
    ],
    [
     13140,
-    23
+    null
    ],
    [
     13260,
-    20
+    null
    ],
    [
     13380,
-    123
+    null
    ],
    [
     13500,
-    20
+    null
    ],
    [
     13620,
-    19
+    null
    ],
    [
     13740,
-    242
+    null
    ],
    [
     13860,
-    17
+    null
    ],
    [
     13980,
-    22
+    null
    ],
    [
     14100,
@@ -3766,15 +3827,15 @@
    ],
    [
     14340,
-    54
+    null
    ],
    [
     14460,
-    18
+    null
    ],
    [
     14580,
-    16
+    null
    ],
    [
     14700,
@@ -3782,39 +3843,39 @@
    ],
    [
     14820,
-    16
+    null
    ],
    [
     14940,
-    25
+    null
    ],
    [
     15060,
-    18
+    null
    ],
    [
     15180,
-    17
+    null
    ],
    [
     15300,
-    15
+    null
    ],
    [
     15420,
-    21
+    null
    ],
    [
     15540,
-    22
+    null
    ],
    [
     15660,
-    16
+    null
    ],
    [
     15780,
-    19
+    null
    ],
    [
     15900,
@@ -3822,11 +3883,11 @@
    ],
    [
     16020,
-    15
+    null
    ],
    [
     16140,
-    12
+    null
    ],
    [
     16260,
@@ -3834,51 +3895,51 @@
    ],
    [
     16380,
-    16
+    null
    ],
    [
     16500,
-    10
+    null
    ],
    [
     16620,
-    15
+    null
    ],
    [
     16740,
-    15
+    null
    ],
    [
     16860,
-    16
+    null
    ],
    [
     16980,
-    14
+    null
    ],
    [
     17100,
-    26
+    null
    ],
    [
     17220,
-    16
+    null
    ],
    [
     17340,
-    13
+    null
    ],
    [
     17460,
-    13
+    null
    ],
    [
     17580,
-    12
+    null
    ],
    [
     17700,
-    14
+    null
    ],
    [
     17820,
@@ -3886,11 +3947,11 @@
    ],
    [
     17940,
-    10
+    null
    ],
    [
     18060,
-    15
+    null
    ],
    [
     18180,
@@ -3906,15 +3967,15 @@
    ],
    [
     18540,
-    16
+    null
    ],
    [
     18660,
-    9
+    null
    ],
    [
     18780,
-    16
+    null
    ],
    [
     18900,
@@ -3922,7 +3983,7 @@
    ],
    [
     19020,
-    14
+    null
    ],
    [
     19140,
@@ -3930,27 +3991,27 @@
    ],
    [
     19260,
-    11
+    null
    ],
    [
     19380,
-    10
+    null
    ],
    [
     19500,
-    22
+    null
    ],
    [
     19620,
-    42
+    null
    ],
    [
     19740,
-    54
+    null
    ],
    [
     19860,
-    13
+    null
    ],
    [
     19980,
@@ -3958,11 +4019,11 @@
    ],
    [
     20100,
-    10
+    null
    ],
    [
     20220,
-    12
+    null
    ],
    [
     20340,
@@ -3970,19 +4031,19 @@
    ],
    [
     20460,
-    13
+    null
    ],
    [
     20580,
-    8
+    null
    ],
    [
     20700,
-    10
+    null
    ],
    [
     20820,
-    11
+    null
    ],
    [
     20940,
@@ -3990,7 +4051,7 @@
    ],
    [
     21060,
-    13
+    null
    ],
    [
     21180,
@@ -3998,7 +4059,7 @@
    ],
    [
     21300,
-    12
+    null
    ],
    [
     21420,
@@ -4006,7 +4067,7 @@
    ],
    [
     21540,
-    8
+    null
    ]
   ],
   "geth-1": [
@@ -5278,7 +5339,7 @@
    ],
    [
     1980,
-    3088
+    1858
    ],
    [
     2100,
@@ -5342,7 +5403,7 @@
    ],
    [
     3900,
-    1275
+    1160
    ],
    [
     4020,

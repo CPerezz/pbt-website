@@ -3,12 +3,18 @@
 the private dataset repo, every JSON file the pages reference exists and parses with the contract's top-level keys, and —
 when the catalog's export script is reachable — a fresh export is byte-identical. Run before pushing:
 python3 uploads/devnets/check.py"""
-import filecmp, json, os, re, subprocess, sys, tempfile
+import argparse, filecmp, importlib.util, json, os, re, subprocess, sys, tempfile
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.normpath(f"{HERE}/../../devnets")
-EXPORT = os.path.expanduser("~/dev/pbt-devnet-1-watch/report/export_site.py")
-PY = os.path.expanduser("~/dev/pbt-devnet-1-watch/report/.venv/bin/python")
+ROOT = Path(__file__).resolve().parents[2]
+EXPORT = ROOT / 'scripts' / 'export_mainnet_rehearsal.py'
+SOURCE = Path(os.environ.get('PBT_DATA_SOURCE', ROOT.parent / ('pbt-devnet-1-' + 'data')))
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--require-reexport', action='store_true', help='Fail if the source archive or Python dependencies are unavailable.')
+args = parser.parse_args()
+can_export = SOURCE.is_dir() and all(importlib.util.find_spec(p) for p in ('duckdb', 'pyarrow'))
 LEAK = re.compile(r"(?<![\w<>.!-])/(mnt|opt|home|etc|usr|var|srv|root|Users|tmp)/")
 PRIVATE = re.compile("pbt-devnet-1-" + "data", re.I)  # the dataset repo's name must not appear on the site
 KEYS = {
@@ -62,16 +68,35 @@ for devnet in sorted(d for d in os.listdir(HERE) if os.path.isdir(f"{HERE}/{d}")
     total = sum(os.path.getsize(f"{d}/{f}") for f in os.listdir(d) if f.endswith(".json"))
     if total > 1.5e6:
         fail.append(f"{devnet}: JSON total {total / 1e6:.2f} MB > 1.5 MB")
-    if os.path.exists(EXPORT) and os.path.exists(PY):
+    if devnet == 'mainnet-rehearsal':
+        data = {name: json.load(open(f'{d}/{name}')) for name in KEYS if os.path.exists(f'{d}/{name}')}
+        if len(data) == len(KEYS):
+            roots = data['devnet.json']['roots']
+            net = data['network.json']
+            if roots.get('samples', 0) < roots['heights']:
+                fail.append('root samples cannot be fewer than distinct heights')
+            if net.get('pauses') and net['pause'] != max(net['pauses'], key=lambda p: p['duration_s']):
+                fail.append('highlighted finality stall must be the longest observed gap')
+            for incident in net.get('pauses', []):
+                if incident['duration_s'] != incident['to'] - incident['from'] or incident['duration_s'] < 3 * 384:
+                    fail.append('invalid prolonged finality gap')
+            for name, obj in data.items():
+                if obj.get('_export', {}).get('revision') != 2:
+                    fail.append(f'{name}: expected the reviewed export revision')
+    if can_export and devnet == 'mainnet-rehearsal':
         with tempfile.TemporaryDirectory() as tmp:
-            r = subprocess.run([PY, EXPORT, "--out", tmp], capture_output=True, text=True)
+            r = subprocess.run([sys.executable, str(EXPORT), '--source', str(SOURCE.resolve()), "--out", tmp], capture_output=True, text=True)
             if r.returncode:
                 fail.append(f"{devnet}: export failed: {r.stderr.strip().splitlines()[-1] if r.stderr.strip() else r.returncode}")
             else:
                 for f in sorted(os.listdir(tmp)):
                     if not os.path.exists(f"{d}/{f}") or not filecmp.cmp(f"{tmp}/{f}", f"{d}/{f}", shallow=False):
-                        fail.append(f"{devnet}/{f} is stale: rerun export_site.py")
-if not (os.path.exists(EXPORT) and os.path.exists(PY)):
-    print("Catalog re-export skipped: original catalog and exporter are unavailable.")
+                        fail.append(f"{devnet}/{f} is stale: rerun scripts/export_mainnet_rehearsal.py")
+if not can_export:
+    message = 'Catalog re-export unavailable: provide the source archive and run with duckdb and pyarrow installed.'
+    if args.require_reexport:
+        fail.append(message)
+    else:
+        print(message)
 print("\n".join(fail) or "ok")
 sys.exit(bool(fail))

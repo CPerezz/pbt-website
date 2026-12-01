@@ -9,7 +9,7 @@ const dev = await data('devnet.json').catch((error) => {
 });
 
 // Shared context for every section: export default async function (root, ctx).
-// One nine-day clock: t = seconds since the devnet's first hour; 1 real second = 12,000 s (the nine days in a minute).
+// Manual memory-chart time selection; overview and network plots are static.
 const clock = new Clock(dev.window.t1 - dev.window.t0, 12000);
 const ctx = {
   dev, data, base: BASE, clock,

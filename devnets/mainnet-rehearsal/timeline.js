@@ -1,5 +1,5 @@
-// Nine days on one clock: every node's migration, its failures, the fork, and the single tree after it.
-import { COL, color, cursor, date, dayControls, dayTicks, dur, fmt, h, hatch, hover, nodeLabel, num, s, scale, secHead, strip, term, vline } from './kit.js';
+// Static overview of each node's migration, incidents and fork activation.
+import { COL, color, date, dayTicks, dur, fmt, h, hatch, hover, nodeLabel, num, s, scale, secHead, strip, term, vline } from './kit.js';
 
 const W = 1120, X0 = 150, X1 = 1110, TOP = 26, RH = 50;
 const KIND = {
@@ -9,26 +9,15 @@ const KIND = {
 
 export default async function (root, ctx) {
   const tl = await ctx.data('timeline.json');
-  const { clock, T0 } = ctx;
   const t1 = tl.t1, xs = scale(tl.t0, t1, X0, X1);
   const H = TOP + RH * tl.lanes.length + 30;
   const sw = (col, cls = '') => h('span', { class: `sw ${cls}`, style: `background:${col}` });
 
-  root.append(secHead('Nine days, nine nodes',
-    ['One lane per node, UTC. A node builds and verifies its binary tree (solid), ', term('replay', 'replays'), ' the blocks the chain produced meanwhile (hatched), then follows with ',
-      term('twotrees', 'two trees'), ' (thin line) until the ', term('fork', 'fork'), ', after which one tree remains (green). Red strips are hours in which the node answered fewer than half the blocks; dots are failures, triangles new builds. Press play, or hover anything.'],
-    h('span', { class: 'legend' }, h('span', {}, sw(COL.ink2), 'build + verify'), h('span', {}, sw('repeating-linear-gradient(45deg,rgba(226,230,226,.25),rgba(226,230,226,.25) 2px,rgba(226,230,226,.8) 2px,rgba(226,230,226,.8) 3px)'), 'replay'),
+  root.append(secHead('Overview',
+    ['Each lane follows one node through the devnet, in UTC: building its binary tree (solid), ', term('replay', 'catching up'), ' (hatched), then maintaining ',
+      term('twotrees', 'two trees'), ' until the ', term('fork', 'fork'), '. Green marks binary-tree operation after activation. Red strips mark hours below half the network’s blocks validated; hover for runs, incidents and builds.'],
+    h('span', { class: 'legend' }, h('span', {}, sw(COL.ink2), 'build'), h('span', {}, sw('repeating-linear-gradient(45deg,rgba(226,230,226,.25),rgba(226,230,226,.25) 2px,rgba(226,230,226,.8) 2px,rgba(226,230,226,.8) 3px)'), 'replay'),
       h('span', {}, sw(COL.ink2, 'thin'), 'two trees'), h('span', {}, sw(COL.green, 'thin'), 'one tree'), h('span', {}, sw(COL.red), 'not validating'))));
-
-  // Live readout next to the controls: how many nodes are validating / migrating at the cursor.
-  const live = h('span', { class: 'muted', style: 'font-size:12px;min-width:220px' });
-  root.append(h('div', { class: 'row', style: 'align-items:center;gap:18px;margin-bottom:14px' }, h('div', { style: 'flex:1;min-width:320px' }, dayControls(clock, T0)), live));
-  clock.on((v) => {
-    const t = T0 + v;
-    const validating = tl.lanes.filter((l) => !l.down_hours.some((hr) => t >= hr && t < hr + 3600)).length;
-    const migrating = tl.lanes.filter((l) => l.runs.some((r) => r.status === 'valid' && t >= r.start && t < (r.synced ?? r.complete ?? r.start))).length;
-    live.textContent = `${validating} of ${tl.lanes.length} validating · ${migrating} migrating${t >= tl.fork_t ? ' · after the fork' : t >= tl.xen_t ? ' · XEN load' : ''}`;
-  });
 
   const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, style: 'width:100%;display:block;overflow:visible' });
   svg.append(s('defs', null, hatch('tl-hatch', COL.ink2)));
@@ -60,9 +49,9 @@ export default async function (root, ctx) {
         continue;
       }
       svg.append(hover(s('rect', { x: xs(a), y: mid - 10, width: Math.max(xs(b) - xs(a), 2), height: 20, fill: col, rx: 2 }),
-        tip(`${name} · build + verify`, [`${date(a)} → ${date(b)}`, `<b>${dur(b - a)}</b> to a verified tree`])));
+        tip(`${name} · build`, [`${date(a)} → ${date(b)}`, `<b>${dur(b - a)}</b> to ${r.verified_before_fork ? 'an independently checked tree' : 'a built tree; independent check 2 absent'}`])));
       svg.append(hover(s('rect', { x: xs(b), y: mid - 7, width: Math.max(xs(c) - xs(b), 1), height: 14, fill: 'url(#tl-hatch)', stroke: col, 'stroke-width': 0.6 }),
-        tip(`${name} · replay`, [`${date(b)} → ${date(c)}`, `<b>${dur(c - b)}</b> replaying to the head`, `at the head <b>${dur(r.t_total_s ?? c - a)}</b> after the start`])));
+        tip(`${name} · replay`, [`${date(b)} → ${date(c)}`, `<b>${dur(c - b)}</b> replaying to the head`, `at the head <b>${dur(r.t_total_s ?? c - a)}</b> after the start${r.completion_basis === 'inferred' ? ' · completion inferred from resource activity' : ''}`])));
       const nxt = Math.min(...valid.filter((o) => o.start > c).map((o) => o.start), tl.fork_t);
       svg.append(hover(s('rect', { x: xs(c), y: mid - 1.5, width: Math.max(xs(nxt) - xs(c), 0), height: 3, fill: col, opacity: 0.55 }),
         tip('two trees', [`${date(c)} → ${date(nxt)}`, 'maintaining the MPT and the binary tree on every block'])));
@@ -73,8 +62,11 @@ export default async function (root, ctx) {
         tip('dual commitment', [`from ${date(l.dual_from)}`, 'erigon keeps a binary commitment next to its hexary one by design'])));
       svg.append(s('text', { x: xs(l.dual_from) + 5, y: mid - 5, 'font-size': 9.5, fill: COL.muted, text: 'two trees (hex + bin)' }));
     }
-    svg.append(hover(s('rect', { x: xs(tl.fork_t), y: mid - 1.5, width: xs(t1) - xs(tl.fork_t), height: 3, fill: COL.green, opacity: 0.8 }),
-      tip('one tree', [`from the fork, ${date(tl.fork_t)}`, 'the MPT is disposed of once the fork is final'])));
+    const binaryFrom = ctx.dev.fork.window_close_t;
+    svg.append(hover(s('rect', { x: xs(tl.fork_t), y: mid - 1.5, width: xs(binaryFrom) - xs(tl.fork_t), height: 3, fill: col, opacity: 0.55 }),
+      tip('transition window', ['Both trees remain available until the fork is finalized'])));
+    svg.append(hover(s('rect', { x: xs(binaryFrom), y: mid - 1.5, width: xs(t1) - xs(binaryFrom), height: 3, fill: COL.green, opacity: 0.8 }),
+      tip('binary-tree operation', [`from finalization, ${date(binaryFrom)}`, 'Red strips show periods of reduced validation; disposal and disk reclaim differ by client.'])));
     // Builds and failures.
     for (const b of l.builds ?? []) {
       svg.append(hover(s('path', { d: `M${xs(b.t)} ${mid - 24} l4 7 h-8 z`, fill: COL.muted, opacity: 0.9 }), tip('new build', [date(b.t), `<code>${b.sha}</code>${b.label ? ` · ${b.label}` : ''}`])));
@@ -87,7 +79,6 @@ export default async function (root, ctx) {
       svg.append(hover(el, tip(label, [`${date(e.t)} UTC`, e.recovered_t ? `answering VALID again after <b>${dur(e.recovered_t - e.t)}</b>` : null, e.note])));
     }
   });
-  cursor(svg, clock, xs, T0, TOP - 6, TOP + RH * tl.lanes.length);
   root.append(h('div', { class: 'scroll' }, h('div', {}, svg)));
 
   // Numbers.
@@ -106,5 +97,5 @@ export default async function (root, ctx) {
   ]));
   root.append(h('p', { class: 'reading' },
     h('b', {}, 'Reading. '), 'geth and Nethermind migrated on day one, Besu on 10-23; nethermind-1 and besu-1 did it a second time on 10-27, self-converting under the ', term('xen', 'XEN load'),
-    '. Day one\u2019s dashed outlines are first attempts on early builds. The red after the fork is the two 16 GiB geths (OOM-killed four minutes in, back after 3h40m), geth-2 (26 h, recovered on a new start-up path) and the erigons (stalled for an hour); the migrations themselves left no red.'));
+    '. Dashed outlines show earlier attempts. Post-fork outages required restarts and client updates; the network section records the incidents and finality stalls.'));
 }

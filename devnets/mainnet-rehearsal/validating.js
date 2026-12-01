@@ -16,7 +16,8 @@ const range = (values, digits = 1) => {
 };
 
 export default async function (root, ctx) {
-  const data = await ctx.data(FILE), dev = ctx.dev;
+  const [data, methods] = await Promise.all([ctx.data(FILE), ctx.data('methods.json')]);
+  const dev = ctx.dev;
   const clients = [...new Set(dev.nodes.map((n) => n.client))];
   const hosts = HOSTS.filter((host) => data.grid[host]);
   const source = (view) => `<span class="lbl">source</span><br>${FILE} · ${view}`;
@@ -53,9 +54,20 @@ export default async function (root, ctx) {
     }
   `));
   root.append(secHead('Still validating?', [
-    'A node building its binary tree is still a validator: it keeps processing new blocks while the build runs. We measure ',
-    term('newpayload', 'newPayload'), ' on ', term('fullblock', 'full blocks'), ' per ', term('mgasfrac', 'MGas'), ' so load levels compare.',
+    'The migration runs alongside live block processing. The grid compares median ',
+    term('newpayload', 'newPayload'), ' time per ', term('mgasfrac', 'MGas'), ' in each state, using blocks of at least 50 Mgas.',
   ]));
+  const liveRows = methods.live_operation.runs.map((run) => h('tr', {}, h('td', {}, run.run_id),
+    h('td', {}, num(fmt.n(run.build_valid_blocks), 'methods.json', 'blocks_node')),
+    h('td', {}, num(fmt.n(run.replay_valid_blocks), 'methods.json', 'blocks_node')),
+    h('td', {}, num(fmt.n(run.processing_mgas_s, 1), 'methods.json', 'blocks_node · a1_runs')),
+    h('td', {}, num(fmt.n(run.validated_mgas_s, 2), 'methods.json', 'blocks_node · a1_runs')),
+    h('td', {}, num(fmt.n(run.network_mgas_s, 2), 'methods.json', 'workload_devnet'))));
+  root.append(h('details', { class: 'report-details live-validation' }, h('summary', {}, 'Live block processing during each migration run'),
+    h('p', {}, 'Each completed run recorded live VALID responses during both tree construction and catch-up. Processing throughput divides gas by engine response time; wall-clock rates include time between blocks and interruptions.'),
+    h('div', { class: 'scroll' }, h('table', { class: 'ledger' },
+      h('thead', {}, h('tr', {}, ...['Run', 'VALID blocks · build', 'VALID blocks · catch-up', 'Processing Mgas/s', 'Client wall-clock Mgas/s', 'Network wall-clock Mgas/s'].map((label) => h('th', {}, label)))),
+      h('tbody', {}, ...liveRows)))));
 
   // Each state is a separate sample population; the final column is the fixed-build pre/post comparison.
   const values = hosts.flatMap((host) => Object.values(data.grid[host]).map((v) => v.ms_per_mgas));
@@ -75,7 +87,7 @@ export default async function (root, ctx) {
       }
       const alpha = 0.08 + 0.42 * (high === low ? 0 : (Math.log(v.ms_per_mgas) - low) / (high - low));
       const html = tip(`${host} · ${state}`, [
-        `${fmt.n(v.ms_per_mgas, 2)} ms per MGas`, `${ms(v.ms_per_block)} per full block`, `${fmt.n(v.n)} full blocks`, STATE[state],
+        `${fmt.n(v.ms_per_mgas, 2)} ms per MGas`, `${ms(v.ms_per_block)} median per block`, `p95 ${ms(v.p95_ms)} · p99 ${ms(v.p99_ms)}`, `${fmt.n(v.n)} VALID blocks ≥ 50 Mgas`, STATE[state],
         ...(state === 'binary only' ? [`sample from ${date(data.binary_only_from[host])} UTC`] : []),
       ], 'c0_states · blocks_node');
       grid.append(hover(h('div', { class: 'cell', style: `background:color-mix(in srgb,${color(host)} ${alpha * 100}%,transparent)` },
@@ -84,14 +96,16 @@ export default async function (root, ctx) {
     const r = data.ratio[host], col = r.ratio > 1.5 ? COL.red : r.ratio < 0.95 ? COL.green : COL.ink2;
     const html = tip(`${host} · binary only / two trees + load`, [
       `${ms(r.pre_ms)} → ${ms(r.post_ms)} per full block`, `${fmt.n(r.ratio, 2)}× the pre-fork cost`,
-      `post-fork sample from ${date(data.binary_only_from[host])} UTC`, 'Matched post-fork-cost windows; geth uses the fixed builds.',
+      `Pre: ${date(data.cost_windows.pre[0])} → ${date(data.cost_windows.pre[1])} UTC`,
+      `Post: ${date(data.cost_windows.post[0])} → ${date(data.cost_windows.post[1])} UTC`, 'VALID blocks > 150 Mgas; client builds can differ between windows.',
     ], 'n2_postfork_cost');
     grid.append(hover(h('div', { class: 'cell val-ratio', style: `color:${col}` },
       linked(`${fmt.n(r.pre_ms)} → ${fmt.n(r.post_ms)}`, 'n2_postfork_cost', html),
       h('b', {}, linked(`(${fmt.n(r.ratio, 2)}×)`, 'n2_postfork_cost', html))), html));
   }
   root.append(h('div', { class: 'scroll' }, h('div', {}, grid)),
-    h('p', { class: 'val-note' }, 'Brighter cells mean higher cost on a logarithmic colour scale; · means no sampled state. The ratio uses matched cost windows, not the whole-state medians; binary-only geth cells start on the fixed builds.'));
+    h('p', { class: 'val-note' }, 'Brighter cells mean higher cost; · means no sampled state. Hover for sample counts and p95/p99 times. The final column compares large blocks (>150 Mgas) in two fixed windows.'),
+    h('p', { class: 'val-note' }, 'These are observations from different operating states and windows. Measuring migration overhead requires the same workload and client build on a comparable node without migration.'));
 
   // Static hourly medians: independent client y scales, common UTC x scale, and no interpolation across long gaps.
   root.append(h('h3', { class: 'val-sub' }, 'Block-processing time through the devnet'),
@@ -124,7 +138,7 @@ export default async function (root, ctx) {
     const points = [];
     members.forEach((host, i) => {
       const rows = data.hourly[host];
-      const path = rows.map(([t, value], j) => `${!j || t - rows[j - 1][0] > 7200 ? 'M' : 'L'}${xs(t).toFixed(2)},${ys(value).toFixed(2)}`).join(' ');
+      const path = rows.map(([t, value], j) => `${!j || t - rows[j - 1][0] > 3600 ? 'M' : 'L'}${xs(t).toFixed(2)},${ys(value).toFixed(2)}`).join(' ');
       svg.append(s('path', { d: path, fill: 'none', stroke: shade(i), 'stroke-width': 1.5, 'stroke-linejoin': 'round', 'pointer-events': 'none' }));
       for (const row of rows) {
         points.push({ host, row, x: xs(row[0]), y: ys(row[1]), col: shade(i) });
@@ -158,9 +172,9 @@ export default async function (root, ctx) {
 
   // One throughput scale for live and synthetic blocks; a second scale answers the operator's mainnet-day question.
   root.append(h('h3', { class: 'val-sub' }, 'Catching the new tree up to the head'),
-    h('p', { class: 'val-note' }, term('replay', 'Replay'), ' advances the binary tree from block access lists; the live-block rate transfers to mainnet because live blocks have comparable writes per block, unlike the heavier ', term('synthetic', 'synthetic history'), '.'),
+    h('p', { class: 'val-note' }, term('replay', 'Replay'), ' advances the tree from block access lists. The mainnet-day bars estimate the time to replay 7,200 blocks at each observed rate; hover for the storage-write-scaled estimate and sample count. ≈ marks a whole-run estimate without live cursor samples.'),
     h('div', { class: 'legend' }, h('span', {}, sw(COL.ink2), 'live blocks / s'),
-      h('span', {}, sw('rgba(226,230,226,.3)'), 'synthetic blocks / s'), h('span', {}, sw(COL.green), 'a day of mainnet · minutes')));
+      h('span', {}, sw('rgba(226,230,226,.3)'), 'synthetic blocks / s'), h('span', {}, sw(COL.green), 'estimated mainnet day · minutes')));
   const W = 1120, T = 32, RH = 40, H = T + RH * data.replay.length + 26;
   const L = 215, R = 650, ML = 765, MR = 1045;
   const rateMax = Math.max(...data.replay.flatMap((r) => [r.live_blk_s, r.synthetic_blk_s]));
@@ -168,7 +182,7 @@ export default async function (root, ctx) {
   const xs = scale(0, rateMax, L, R), mins = scale(0, minuteMax, ML, MR);
   const replaySvg = s('svg', { viewBox: `0 0 ${W} ${H}`, style: 'width:100%;display:block', role: 'img', 'aria-label': 'Replay throughput and minutes for a day of mainnet per migration run' });
   replaySvg.append(s('text', { x: L, y: 13, fill: COL.muted, 'font-size': 10, text: 'blocks / s · higher is faster' }),
-    s('text', { x: ML, y: 13, fill: COL.muted, 'font-size': 10, text: 'mainnet day · lower is faster' }));
+    s('text', { x: ML, y: 13, fill: COL.muted, 'font-size': 10, text: 'estimated mainnet day · lower is faster' }));
   for (const [x, max, view] of [[xs, rateMax, 'd4_replay_mainnet_minutes'], [mins, minuteMax, 'd4_replay_mainnet_minutes']]) {
     for (const value of [0, max / 2, max]) replaySvg.append(
       s('line', { x1: x(value), x2: x(value), y1: T - 8, y2: H - 22, stroke: COL.line, 'stroke-dasharray': '2 4' }),
@@ -179,7 +193,9 @@ export default async function (root, ctx) {
     replaySvg.append(avatar(clientOf(host), 16, { x: 0, y: y + 1 }),
       s('text', { x: 23, y: y + 13, fill: col, 'font-size': 11, text: `${host} · ${method}` }));
     const html = tip(run.run_id, [
-      `${fmt.n(run.live_blk_s, 1)} live blocks/s`,
+      `${fmt.n(run.live_blk_s, 1)} blocks/s · ${run.rate_source}`,
+      `${run.live_intervals} live cursor intervals · ${fmt.dur(run.live_seconds)}`,
+      `Completion: ${run.completion_basis}`,
       run.synthetic_blk_s > 0 ? `${fmt.n(run.synthetic_blk_s, 1)} synthetic blocks/s` : 'No synthetic-history replay in this run.',
       `${fmt.n(run.min_per_mainnet_day_live, 1)} min per mainnet day at the live-block rate`,
       `${fmt.n(run.min_per_mainnet_day_write_scaled, 1)} min per mainnet day when scaled by storage writes`,
@@ -192,7 +208,7 @@ export default async function (root, ctx) {
     if (run.synthetic_blk_s > 0) replaySvg.append(hover(s('rect', { x: L, y: y + 14, width: xs(run.synthetic_blk_s) - L, height: 7, rx: 2, fill: col, opacity: 0.3, class: 'val-synthetic' }), html));
     replaySvg.append(hover(s('rect', { x: ML, y: y + 2, width: mins(run.min_per_mainnet_day_live) - ML, height: 14, rx: 2, fill: COL.green, opacity: 0.75, class: 'val-mainnet' }), html),
       hover(s('a', { class: 'num', href: new URL(FILE, ctx.base).href, target: '_blank', rel: 'noopener' },
-        s('text', { x: mins(run.min_per_mainnet_day_live) + 7, y: y + 13, fill: COL.green, 'font-size': 11, text: `${fmt.n(run.min_per_mainnet_day_live, 1)} min` })), html));
+        s('text', { x: mins(run.min_per_mainnet_day_live) + 7, y: y + 13, fill: COL.green, 'font-size': 11, text: `${run.rate_source === 'cursor samples' ? '' : '≈ '}${fmt.n(run.min_per_mainnet_day_live, 1)} min` })), html));
   });
   root.append(h('div', { class: 'scroll val-replay' }, h('div', {}, replaySvg)));
 
@@ -208,10 +224,10 @@ export default async function (root, ctx) {
     { label: 'binary / two trees + load', value: num(`${range(ratios('geth'), 1)}×`, FILE, 'n2_postfork_cost'),
       note: lines(clients.map((client) => [NAME[client], ' ', num(`${range(ratios(client), 2)}×`, FILE, 'n2_postfork_cost')])) },
     { label: 'replay · live blocks / s', value: num(range(data.replay.map((r) => r.live_blk_s)), FILE, 'd4_replay_mainnet_minutes'), note: 'access-list replay, not transaction execution' },
-    { label: 'a day of mainnet', value: num(`${range(data.replay.map((r) => r.min_per_mainnet_day_live))} min`, FILE, 'd4_replay_mainnet_minutes'), note: 'at the live-block rate · write-scaled estimates on hover' },
+    { label: 'estimated day of mainnet', value: num(`${range(data.replay.map((r) => r.min_per_mainnet_day_live))} min`, FILE, 'd4_replay_mainnet_minutes'), note: '7,200 blocks at the observed replay rate' },
   ]));
   root.append(h('p', { class: 'reading' }, h('b', {}, 'Reading. '),
-    'Building the tree adds ', num(`+${range(Object.values(migrating).flat(), 0)} %`, FILE, 'c0_states'), ' per MGas against maintaining two trees, not a pause in validation. ',
-    'geth is ', num(`${range(ratios('geth'), 1)}×`, FILE, 'n2_postfork_cost'), ' slower on the binary tree today while the others are broadly as fast or faster (erigon spans ',
-    num(`${range(ratios('erigon'), 2)}×`, FILE, 'n2_postfork_cost'), '). This is client work, not design.'));
+    'During tree building, median time per MGas was ', num(`+${range(Object.values(migrating).flat(), 0)} %`, FILE, 'c0_states'), ' above the later two-tree state. ',
+    'After the fork, geth’s median block time was ', num(`${range(ratios('geth'), 1)}×`, FILE, 'n2_postfork_cost'), ' its pre-fork value; erigon ranged from ',
+    num(`${range(ratios('erigon'), 2)}×`, FILE, 'n2_postfork_cost'), ', while Nethermind and Besu had lower medians.'));
 }

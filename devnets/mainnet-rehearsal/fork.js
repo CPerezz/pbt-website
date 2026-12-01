@@ -133,7 +133,7 @@ export default async function (root, ctx) {
     const retained = host.startsWith('nethermind-') || host.startsWith('erigon-');
     const diskTip = `<b>${host} · disk released</b><br>${fmt.n(a.disk_released_gib)} GiB<br>Before disposal → minimum datadir size afterwards${retained ? '<br>Kept the old tree’s bytes' : ''}<br><span class="muted">${file} · n1_fork</span>`;
     const memoryTip = `<b>${host} · memory (RSS)</b><br>${fmt.n(a.rss_pre_gib, 1)} → ${fmt.n(a.rss_post_gib, 1)} GiB<br>24 h before → after the fork<br>Post-fork cap: ${a.cap_post_gib} GiB${host.startsWith('geth-') ? ' (raised at restart)' : ''}<br><span class="muted">${file} · n1_fork</span>`;
-    const blockTip = `<b>${host} · median per full block</b><br>Two trees + load: ${ms(a.pre_ms)}<br>Binary only: ${ms(a.post_ms)}<br><b>${fmt.n(a.ratio, 2)}×</b> · ${a.build}<br>${fmt.n(a.post_blocks)} post-fork blocks<br><span class="muted">${file} · n2_postfork_cost</span>`;
+    const blockTip = `<b>${host} · VALID blocks > 150 Mgas</b><br>Median ${ms(a.pre_ms)} → ${ms(a.post_ms)}<br>p95 ${ms(a.pre_p95_ms)} → ${ms(a.post_p95_ms)}<br><b>${fmt.n(a.ratio, 2)}×</b> · builds ${a.build}<br>${fmt.n(a.pre_blocks)} pre / ${fmt.n(a.post_blocks)} post blocks<br>Pre: ${date(f.cost_windows.pre[0])} → ${date(f.cost_windows.pre[1])} UTC<br>Post: ${date(f.cost_windows.post[0])} → ${date(f.cost_windows.post[1])} UTC<br><span class="muted">${file} · n2_postfork_cost</span>`;
     after.append(h('div', { class: 'fork-row', 'data-host': host }, node(host),
       h('div', { class: 'fork-metric' }, mobile('disk released · GiB'),
         h('div', { class: 'fork-values', style: 'color:var(--green)' }, source(`${fmt.n(a.disk_released_gib)} GiB`)),
@@ -148,12 +148,12 @@ export default async function (root, ctx) {
         bar(a.pre_ms, maxBlock, col, blockTip, 0.3), bar(a.post_ms, maxBlock, ratioColor, blockTip),
         h('div', { class: 'fork-sub' }, source(a.build, 'n2_postfork_cost')))));
   }
-  after.append(h('p', { class: 'fork-note' }, term('twotrees', 'Two trees'), ' + load → binary only; these after-fork medians use the builds named on each row, not the older builds in the crossing chart. ',
+  after.append(h('p', { class: 'fork-note' }, 'Before/after cost uses VALID blocks above 150 Mgas in two fixed windows. Build identifiers show before → after when changed. ',
     'geth-2: ', source(fmt.n(f.after['geth-2'].post_blocks), 'n2_postfork_cost'), ' post-fork blocks on ', source(f.after['geth-2'].build, 'n2_postfork_cost'), '.'));
   root.append(after);
 
   root.append(strip([
-    { label: 'nodes on one root', value: source(`${Object.keys(f.first10).length} / ${dev.nodes.length}`, 'watch_samples'), note: 'all crossed the fork' },
+    { label: 'nodes accepting the fork', value: source(`${Object.keys(f.first10).length} / ${dev.nodes.length}`, 'n1_fork'), note: 'each returned VALID at activation' },
     { label: 'boundary participation', value: source(pct(f.boundary.participation), 'network'), note: term('participation', 'validator participation') },
     { label: 'boundary missed slots', value: source(fmt.n(f.boundary.missed_slots), 'network'), note: 'at the transition, not the whole run' },
     { label: 'window closed', value: num(`+${dev.fork.window_close_min} min`, 'devnet.json', 'boundaries'), note: [num(date(dev.fork.window_close_t) + ' UTC', 'devnet.json', 'boundaries'), ' · fork finalized'] },
@@ -162,8 +162,19 @@ export default async function (root, ctx) {
     { label: 'Nethermind / Besu', value: source(ratio('nethermind', 2), 'n2_postfork_cost'), note: ['Nethermind · Besu ', source(ratio('besu'), 'n2_postfork_cost')] },
     { label: 'erigon block cost', value: source(ratio('erigon'), 'n2_postfork_cost'), note: 'binary only / two trees + load' },
   ]));
-  root.append(h('p', { class: 'reading' }, h('b', {}, 'Reading. '), 'All ', source(String(hosts.length), 'watch_samples'), ' nodes crossed on one root. ',
-    'On the binary tree today, geth is ', source(ratio('geth'), 'n2_postfork_cost'), ' slower per full block; Nethermind is about ', source(`${fmt.n(nmMean, 1)}×`, 'n2_postfork_cost'),
+  const roots = dev.roots;
+  const rootRows = dev.nodes.map((node) => h('tr', {}, h('td', {}, node.host),
+    h('td', {}, num(fmt.n(roots.per_host[node.host]), 'devnet.json', 'l1_roots'))));
+  root.append(h('details', { class: 'report-details root-agreement' }, h('summary', {}, 'Sampled PBT-root agreement'),
+    h('p', {}, 'Across ', num(fmt.n(roots.samples), 'devnet.json', 'roots'), ' sampling occasions at ',
+      num(fmt.n(roots.heights), 'devnet.json', 'roots'), ' distinct block heights, ',
+      num(fmt.n(roots.comparisons), 'devnet.json', 'roots'), ' pairwise comparisons found ',
+      num(String(roots.divergences), 'devnet.json', 'roots'), ' divergent PBT roots. These are cross-client monitor checks over the run, separate from each client accepting the fork.'),
+    h('table', { class: 'ledger' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Node'), h('th', {}, 'Samples with at least one peer to compare'))),
+      h('tbody', {}, ...rootRows))));
+  root.append(h('p', { class: 'reading' }, h('b', {}, 'Reading. '), 'All ', source(String(hosts.length), 'n1_fork'), ' nodes accepted the fork; subsequent crashes and recovery are shown below. ',
+    'Median post-fork block time was ', source(ratio('geth'), 'n2_postfork_cost'), ' the pre-fork value on geth; Nethermind was about ', source(`${fmt.n(nmMean, 1)}×`, 'n2_postfork_cost'),
     ', Besu ', source(ratio('besu'), 'n2_postfork_cost'), ', and erigon ', source(ratio('erigon'), 'n2_postfork_cost'), ' their pre-fork cost. ',
-    'This is geth’s code path today, not the design: the same binary tree costs Nethermind less than its Merkle-Patricia trie did.'));
+    'These before/after observations include changes in operating state and client builds; a matched-workload control is needed to attribute overhead.'));
 }

@@ -1,4 +1,9 @@
 {
+ "_export": {
+  "method": "Reviewed catalog export; connected execution chain and latest distinct mainnet window.",
+  "revision": 2,
+  "source_manifest_sha256": "858534f73e167391e9b34e45316d64a19be0e2d84fe5f5936850709fc9111c10"
+ },
  "_views": [
   "runs",
   "c0_states",
@@ -171,12 +176,14 @@
    "runs": [
     {
      "complete": 1792670042,
+     "completion_basis": "observed",
      "method": "import",
      "run_id": "geth-1/import",
      "start": 1792661927,
      "status": "valid",
      "synced": 1792683738,
-     "t_total_s": 21811
+     "t_total_s": 21811,
+     "verified_before_fork": true
     }
    ]
   },
@@ -969,12 +976,14 @@
    "runs": [
     {
      "complete": 1792673562,
+     "completion_basis": "observed",
      "method": "import",
      "run_id": "geth-2/import",
      "start": 1792665156,
      "status": "valid",
      "synced": 1792680858,
-     "t_total_s": 15702
+     "t_total_s": 15702,
+     "verified_before_fork": true
     }
    ]
   },
@@ -1104,12 +1113,14 @@
    "runs": [
     {
      "complete": 1792672612,
+     "completion_basis": "observed",
      "method": "self",
      "run_id": "geth-3/self",
      "start": 1792663050,
      "status": "valid",
      "synced": 1792672802,
-     "t_total_s": 9752
+     "t_total_s": 9752,
+     "verified_before_fork": true
     }
    ]
   },
@@ -1167,7 +1178,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792682856,
+     "recovered_t": 1792682859,
      "t": 1792682820
     },
     {
@@ -1179,7 +1190,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792698816,
+     "recovered_t": 1792698828,
      "t": 1792698780
     },
     {
@@ -1215,7 +1226,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792725888,
+     "recovered_t": 1792725913,
      "t": 1792725810
     },
     {
@@ -1239,7 +1250,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792743360,
+     "recovered_t": 1792743375,
      "t": 1792743330
     },
     {
@@ -1263,7 +1274,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792764576,
+     "recovered_t": 1792764589,
      "t": 1792764540
     },
     {
@@ -1287,7 +1298,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792765272,
+     "recovered_t": 1792765284,
      "t": 1792765230
     },
     {
@@ -1299,7 +1310,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792765824,
+     "recovered_t": 1792765836,
      "t": 1792765770
     },
     {
@@ -1311,7 +1322,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792766184,
+     "recovered_t": 1792766199,
      "t": 1792766100
     },
     {
@@ -1323,7 +1334,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792766628,
+     "recovered_t": 1792766641,
      "t": 1792766460
     },
     {
@@ -1359,7 +1370,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792767516,
+     "recovered_t": 1792767529,
      "t": 1792767330
     },
     {
@@ -1371,7 +1382,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792767516,
+     "recovered_t": 1792767529,
      "t": 1792767480
     },
     {
@@ -1383,7 +1394,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792767852,
+     "recovered_t": 1792767859,
      "t": 1792767690
     },
     {
@@ -1395,7 +1406,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792767852,
+     "recovered_t": 1792767859,
      "t": 1792767810
     },
     {
@@ -1407,7 +1418,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792768068,
+     "recovered_t": 1792768080,
      "t": 1792768020
     },
     {
@@ -1419,7 +1430,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792768332,
+     "recovered_t": 1792768345,
      "t": 1792768200
     },
     {
@@ -1431,7 +1442,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792768332,
+     "recovered_t": 1792768345,
      "t": 1792768290
     },
     {
@@ -1443,7 +1454,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792768572,
+     "recovered_t": 1792768584,
      "t": 1792768530
     },
     {
@@ -1455,7 +1466,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792768776,
+     "recovered_t": 1792768788,
      "t": 1792768710
     },
     {
@@ -1467,7 +1478,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792768980,
+     "recovered_t": 1792768992,
      "t": 1792768920
     },
     {
@@ -1503,7 +1514,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792769796,
+     "recovered_t": 1792769809,
      "t": 1792769610
     },
     {
@@ -1515,7 +1526,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792769796,
+     "recovered_t": 1792769809,
      "t": 1792769700
     },
     {
@@ -1539,7 +1550,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792770192,
+     "recovered_t": 1792770205,
      "t": 1792770060
     },
     {
@@ -1551,7 +1562,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792770192,
+     "recovered_t": 1792770205,
      "t": 1792770150
     },
     {
@@ -1563,7 +1574,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792770516,
+     "recovered_t": 1792770541,
      "t": 1792770360
     },
     {
@@ -1575,7 +1586,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792770516,
+     "recovered_t": 1792770541,
      "t": 1792770450
     },
     {
@@ -1587,7 +1598,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1792770804,
+     "recovered_t": 1792770816,
      "t": 1792770750
     },
     {
@@ -1599,7 +1610,7 @@
     {
      "kind": "oom_kill",
      "note": "host node_vmstat_oom_kill increment (30 s resolution)",
-     "recovered_t": 1793014260,
+     "recovered_t": 1793014272,
      "t": 1793014170
     }
    ],
@@ -1715,21 +1726,25 @@
     },
     {
      "complete": 1792764441,
+     "completion_basis": "observed",
      "method": "import",
      "run_id": "nethermind-1/import",
      "start": 1792756565,
      "status": "valid",
      "synced": 1792770963,
-     "t_total_s": 14399
+     "t_total_s": 14399,
+     "verified_before_fork": false
     },
     {
      "complete": 1793078852,
+     "completion_basis": "inferred",
      "method": "self",
      "run_id": "nethermind-1/self",
      "start": 1793060993,
      "status": "valid",
      "synced": 1793079060,
-     "t_total_s": 18067
+     "t_total_s": 18067,
+     "verified_before_fork": false
     }
    ]
   },
@@ -1755,12 +1770,14 @@
    "runs": [
     {
      "complete": 1792677821,
+     "completion_basis": "observed",
      "method": "import",
      "run_id": "nethermind-2/import",
      "start": 1792664477,
      "status": "valid",
      "synced": 1792681278,
-     "t_total_s": 16801
+     "t_total_s": 16801,
+     "verified_before_fork": true
     }
    ]
   },
@@ -1831,7 +1848,7 @@
     {
      "kind": "jvm_heap_oom",
      "note": "java.lang.OutOfMemoryError: Java heap space",
-     "recovered_t": 1792715088,
+     "recovered_t": 1792715112,
      "t": 1792714970
     },
     {
@@ -1863,21 +1880,25 @@
     },
     {
      "complete": 1792755864,
+     "completion_basis": "observed",
      "method": "import",
      "run_id": "besu-1/import",
      "start": 1792743180,
      "status": "valid",
      "synced": 1792764894,
-     "t_total_s": 21715
+     "t_total_s": 21715,
+     "verified_before_fork": true
     },
     {
      "complete": 1793087218,
+     "completion_basis": "observed",
      "method": "self",
      "run_id": "besu-1/self",
      "start": 1793077657,
      "status": "valid",
      "synced": 1793087324,
-     "t_total_s": 9667
+     "t_total_s": 9667,
+     "verified_before_fork": false
     }
    ]
   },
@@ -1915,12 +1936,14 @@
     },
     {
      "complete": 1792774883,
+     "completion_basis": "observed",
      "method": "import",
      "run_id": "besu-2/import",
      "start": 1792763896,
      "status": "valid",
      "synced": 1792781859,
-     "t_total_s": 17963
+     "t_total_s": 17963,
+     "verified_before_fork": true
     }
    ]
   },
@@ -2152,7 +2175,7 @@
     {
      "kind": "segv",
      "note": "SIGSEGV: segmentation violation",
-     "recovered_t": 1792665624,
+     "recovered_t": 1792665637,
      "t": 1792665540
     },
     {

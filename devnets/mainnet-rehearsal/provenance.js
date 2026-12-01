@@ -1,48 +1,25 @@
-import { COL, day, h, hover, num, s, secHead, term } from './kit.js';
+import { date, fmt, h, num, pct, secHead } from './kit.js';
 
 export default async function (root, ctx) {
   const files = ['devnet.json', 'timeline.json', 'methods.json', 'validating.json', 'cost.json', 'fork.json', 'network.json'];
   const data = await Promise.all(files.map((file) => ctx.data(file)));
-  const dualFrom = Math.min(...data[1].lanes.filter((lane) => lane.client === 'erigon').map((lane) => lane.dual_from));
-  const rpc = () => hover(h('span', { class: 'term' }, 'RPC'), 'Remote procedure calls: queries to the clients for headers and state snapshots.');
-  const arrow = () => h('div', { class: 'provenance-arrow', 'aria-hidden': 'true' },
-    s('svg', { width: 28, height: 14, viewBox: '0 0 28 14' },
-      s('path', { d: 'M0 7 H26 M20 1 L26 7 L20 13', fill: 'none', stroke: COL.green, 'stroke-width': 1.5 })));
-
-  root.append(h('style', {}, `
-    #provenance .provenance-chain { display: flex; align-items: stretch; gap: 12px }
-    #provenance .provenance-chain .panel { flex: 1; min-width: 0 }
-    #provenance .provenance-chain .provenance-files { flex: 1.35 }
-    #provenance .provenance-arrow { display: flex; align-items: center; justify-content: center; flex: none }
-    #provenance .provenance-chain p { margin: 10px 0 0; font-size: 12px; line-height: 1.65; color: var(--ink2) }
-    #provenance .provenance-files .row { gap: 7px; margin-top: 12px }
-    #provenance .provenance-not-in { margin-top: 16px }
-    #provenance .provenance-not-in ul { margin: 10px 0 0; padding-left: 18px; color: var(--ink2); font-size: 12px; line-height: 1.65 }
-    #provenance .provenance-not-in li + li { margin-top: 8px }
-    @media (max-width: 760px) {
-      #provenance .provenance-chain { flex-direction: column; gap: 8px }
-      #provenance .provenance-arrow { height: 28px }
-      #provenance .provenance-arrow svg { transform: rotate(90deg) }
-    }
-  `));
-
-  root.append(h('p', { class: 'reading' }, 'Report adapted from ', h('a', { href: 'https://github.com/CPerezz/pbt-website/pull/8' }, 'PR #8'), ' at ', h('a', { href: 'https://github.com/CPerezz/pbt-website/tree/f515e3e70db3ddde776571783f549a4fce0cb80f/devnets/pbt-devnet-1' }, 'f515e3e'), '. The source run identifier is pbt-devnet-1; its seven exported data files are preserved byte-for-byte.'), secHead('Provenance', ['Every number comes from the devnet’s observations, derived into catalog views and exported as the JSON files linked below.']),
-    h('div', { class: 'provenance-chain' },
-      h('div', { class: 'panel' }, h('span', { class: 'lbl' }, 'Sources'),
-        h('p', {}, 'The devnet’s central logs · Prometheus · xatu (beacon sentries) · the clients’ ', rpc())),
-      arrow(),
-      h('div', { class: 'panel' }, h('span', { class: 'lbl' }, 'Post-mortem catalog'),
-        h('p', {}, h('b', {}, 'DuckDB views'), h('br'), 'Every raw pull derived into views; each file below names the views behind it.')),
-      arrow(),
-      h('div', { class: 'panel provenance-files' }, h('span', { class: 'lbl' }, 'The files this page reads'),
-        h('div', { class: 'row' }, files.map((file, i) => hover(
-          h('a', { class: 'chip', href: ctx.base + file, target: '_blank', rel: 'noopener', title: `Catalog views: ${data[i]._views.join(', ')}` }, file, ' ↗'),
-          `<span class="lbl">catalog views</span><br><b>${file}</b><br>${data[i]._views.join('<br>')}`))))),
-    h('div', { class: 'panel provenance-not-in' }, h('span', { class: 'lbl' }, 'Not in'),
+  const observation = ctx.dev.observations, window = ctx.dev.load.mainnet_window;
+  root.append(secHead('Sources and methods', 'Client logs, Prometheus metrics, beacon sentries and a polling monitor supply the observations. The linked exports contain the values used by every chart.'),
+    h('div', { class: 'row', style: 'gap:8px;margin:18px 0' }, ...files.map((file, i) =>
+      h('a', { class: 'chip', href: ctx.base + file, target: '_blank', rel: 'noopener', title: data[i]._views.join(', ') }, file))),
+    h('p', { class: 'reading' }, 'This is one nine-node rehearsal, observed from October 22–30, 2026. Run timings and resource use are measured; ≈ marks an inferred endpoint, and the optional snapshot-age chart is a model.'),
+    h('details', { class: 'report-details' }, h('summary', {}, 'Measurement coverage and calculation details'),
       h('ul', {},
-        h('li', {}, 'RPC and host snapshots end ', num('10-27', 'devnet.json', 'rpc_headers'), ' UTC: the gateway and hosts were gone at the final pull; post-fork per-block figures come from xatu.'),
-        h('li', {}, 'erigon’s own migration path is not instrumented: its ', term('dual', 'binary commitment'), ' appears from ', num(day(dualFrom), 'timeline.json', 'c0_states'), ' UTC as a state, not a run.'),
-        h('li', {}, 'Root agreement is sampled by our watch at shared heights, not something the nodes verify among themselves.'),
-        h('li', {}, 'Memory excludes the ', num('ten minutes', 'cost.json', 'resources'), ' around each OOM kill in the by-state figures.'))),
-    h('p', { class: 'reading' }, 'The catalog and the raw pulls are not published; the files above are the whole of what this page reads.'));
+        h('li', {}, 'The monitor had ', num(String(observation.watch_gaps), 'devnet.json', 'watch_samples'), ' gaps longer than five minutes, totaling ',
+          num(`${fmt.n(observation.watch_gap_h, 1)} hours`, 'devnet.json', 'watch_samples'), '. Cross-client roots and geth/Nethermind replay cursors come from this monitor.'),
+        h('li', {}, 'Root counts distinguish sampling occasions from distinct block heights. They describe observed agreement; the fork result comes from each client accepting the transition.'),
+        h('li', {}, 'Per-block workload follows one connected chain of accepted payloads. Latency uses the first response for each node and selected payload; the state grid uses VALID blocks ≥50 Mgas, and the fork comparison uses >150 Mgas.'),
+        h('li', {}, 'The mainnet reference is one distinct ', num(fmt.n(window.last_block - window.first_block + 1), 'devnet.json', 'workload_mainnet'),
+          '-block window, ', num(`${date(window.t0)} → ${date(window.t1)} UTC`, 'devnet.json', 'workload_mainnet'), '. Devnet storage-write and code-change figures come from stratified block-access-list samples.'),
+        h('li', {}, 'State-grid memory is RSS p95 and excludes ±10 minutes around OOM events. Execution containers, consensus clients and host caches have separate accounting; the memory detail table shows them separately.'),
+        h('li', {}, 'Execution-metric coverage of the full collection window: ', Object.entries(observation.execution_coverage).map(([host, share], i) => [i ? ' · ' : '', host, ' ', num(pct(share), 'devnet.json', 'validation')])),
+        h('li', {}, 'RPC and host snapshots end October 27. Post-fork block measurements come from sentries; erigon’s initial tree preparation was not instrumented.'),
+        h('li', {}, 'Account, storage-slot and code totals are rounded estimates. Build histories and verification capabilities come from client logs; linked PRs identify recorded updates rather than proving which update resolved every incident.'))),
+    h('p', { class: 'reading' }, 'Adapted from ', h('a', { href: 'https://github.com/CPerezz/pbt-website/pull/8' }, 'PR #8'),
+      '. The run identifier is pbt-devnet-1. These exports include the reviewed chain selection, mainnet window and network incidents.'));
 }

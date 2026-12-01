@@ -1,6 +1,6 @@
 // Hourly health of the network: participation, finality, who was missing, and the ledger of what broke.
 import {
-  COL, HOSTS, avatar, clientOf, color, cursor, date, day, dayTicks, dur, fmt, h, hover, num, pct, s, scale, secHead, strip, term, vline,
+  COL, HOSTS, avatar, clientOf, color, date, day, dayTicks, dur, fmt, h, hover, num, pct, s, scale, secHead, strip, term, vline,
 } from './kit.js';
 
 const W = 1120, X0 = 150, X1 = 1110;
@@ -11,7 +11,7 @@ const KIND = {
   segv: ['SIGSEGV', COL.lilac],
   replay_stall: ['replay stall', COL.amber],
   shadow_stopped: ['shadow stopped', COL.muted],
-  crash_restart: ['crash loop', COL.muted],
+  crash_restart: ['unclean restart', COL.muted],
 };
 const cellColor = (v) => (v >= 0.9 ? COL.green : v >= 0.5 ? COL.amber : COL.red);
 
@@ -37,7 +37,7 @@ export default async function (root, ctx) {
   root.append(secHead('The network \u00b7 what broke',
     ['Hourly ', term('participation'), ' is the share of attestations that landed in an epoch; the chain needs two thirds to finalize. ',
       term('finality', 'Finality distance'), ' counts how many epochs behind the head the last finalized checkpoint sat \u2014 2 is normal. ',
-      term('missed', 'Missed slots'), ' are slots with no block, almost always costed by whichever node was down that hour.'],
+      term('missed', 'Missed slots'), ' are slots with no observed block. The rows below show how missed slots and finality tracked node availability.'],
     h('span', { class: 'legend' },
       h('span', {}, sw(COL.green), 'participation'), h('span', {}, sw(COL.ink2, 'thin'), 'nodes validating (right axis)'),
       h('span', {}, sw(COL.ink2), 'finality distance'), h('span', {}, sw(COL.red), '> 2 epochs'),
@@ -45,7 +45,7 @@ export default async function (root, ctx) {
       h('span', {}, sw(COL.green), '\u2265 90 % VALID'), h('span', {}, sw(COL.amber), '50\u201390 %'), h('span', {}, sw(COL.red), '< 50 %'))));
 
   const t0h = hourly[0].t, t1h = hourly[hourly.length - 1].t;
-  const xs = scale(t0h, t1h, X0, X1);
+  const xs = scale(t0h, t1h + 3600, X0, X1);
   const hourW = (X1 - X0) / hourly.length;
 
   const yA0 = TOP, yA1 = TOP + RA;
@@ -66,16 +66,15 @@ export default async function (root, ctx) {
   vline(svg, xs(ctx.XEN), TOP - 10, yC1, COL.amber, 'XEN load');
   vline(svg, xs(ctx.FORK), TOP - 10, yC1, COL.red, 'fork');
 
-  // Pause: a faint wash across all three bands, a bracket above band A, one hover with the full story.
-  const px0 = xs(pause.from), px1 = xs(pause.to), pauseDur = pause.to - pause.from;
-  svg.append(s('rect', { x: px0, y: TOP, width: Math.max(px1 - px0, 2), height: yC1 - TOP, fill: COL.red, opacity: 0.07, style: 'pointer-events:none' }));
-  svg.append(
-    s('line', { x1: px0, x2: px1, y1: TOP - 14, y2: TOP - 14, stroke: COL.red, 'stroke-width': 1.3 }),
-    s('line', { x1: px0, x2: px0, y1: TOP - 14, y2: TOP - 8, stroke: COL.red, 'stroke-width': 1.3 }),
-    s('line', { x1: px1, x2: px1, y1: TOP - 14, y2: TOP - 8, stroke: COL.red, 'stroke-width': 1.3 }),
-    s('text', { x: (px0 + px1) / 2, y: TOP - 18, 'text-anchor': 'middle', 'font-size': 9.5, fill: COL.red, text: `finality paused \u00b7 ${fmt.hm(pauseDur)}` }));
-  svg.append(hover(s('rect', { x: px0 - 4, y: TOP - 20, width: Math.max(px1 - px0 + 8, 10), height: 24, fill: 'transparent', style: 'cursor:help' }),
-    `<b>finality paused</b><br>${date(pause.from)} \u2192 ${date(pause.to)} UTC \u00b7 <b>${fmt.hm(pauseDur)}</b><br>${pause.epochs} epochs behind \u00b7 participation down to ${pct(pause.participation_min)}<br>${pause.validating} / 9 validating \u00b7 down: ${pause.down.join(', ')}`));
+  // Annotate every prolonged gap; do not hide the earlier stall.
+  for (const incident of net.pauses) {
+    const px0 = xs(incident.from), px1 = xs(incident.to);
+    const label = `finality stall · ≈ ${Math.round(incident.duration_s / 60)} min`;
+    svg.append(s('rect', { 'data-finality-stall': incident.from, x: px0, y: TOP, width: Math.max(px1 - px0, 2), height: yC1 - TOP, fill: COL.red, opacity: 0.07, style: 'pointer-events:none' }),
+      s('text', { x: (px0 + px1) / 2, y: TOP - 18, 'text-anchor': 'middle', 'font-size': 9.5, fill: COL.red, text: label }));
+    svg.append(hover(s('rect', { x: px0 - 4, y: TOP - 20, width: Math.max(px1 - px0 + 8, 10), height: 24, fill: 'transparent', style: 'cursor:help' }),
+      `<b>${label}</b><br>${date(incident.from)} → ${date(incident.to)} UTC<br>Gap between new finalized checkpoints: ${dur(incident.duration_s)}<br>Lowest hourly validating count: ${incident.validating} / 9<br>${net.pause_definition}`));
+  }
 
   // Band A: participation (left axis, 0-100 %) and nodes validating (right axis, 0-9, grey steps).
   svg.append(s('text', { x: 0, y: yA0 - 8, 'font-size': 10, fill: COL.muted, text: 'participation \u00b7 nodes validating' }));
@@ -88,10 +87,11 @@ export default async function (root, ctx) {
   svg.append(s('line', { x1: X0, x2: X1, y1: y23, y2: y23, stroke: COL.line, 'stroke-dasharray': '2 4' }),
     s('text', { x: X0 + 4, y: y23 - 3, 'font-size': 9, fill: COL.muted, text: '2/3' }));
 
-  let dp = '';
+  let dp = '', connected = false;
   for (const r of hourly) {
-    if (r.participation == null) continue;
-    dp += (dp ? ' L ' : 'M ') + xs(r.t) + ' ' + scaleP(r.participation);
+    if (r.participation == null) { connected = false; continue; }
+    dp += (connected ? ' L ' : ' M ') + xs(r.t) + ' ' + scaleP(r.participation);
+    connected = true;
   }
   svg.append(s('path', { d: dp, fill: 'none', stroke: COL.green, 'stroke-width': 1.5 }));
 
@@ -137,22 +137,13 @@ export default async function (root, ctx) {
     }
   });
 
-  cursor(svg, ctx.clock, xs, ctx.T0, TOP - 10, yC1);
   root.append(h('div', { class: 'scroll' }, h('div', {}, svg)));
-
-  // Readout at the cursor (the clock controls live on the timeline section).
-  const readout = h('div', { class: 'muted', style: 'font-size:11.5px;margin:6px 0 0' });
-  root.append(readout);
-  ctx.clock.on((v) => {
-    const t = ctx.T0 + v;
-    const idx = Math.max(0, Math.min(hourly.length - 1, Math.round((t - t0h) / 3600)));
-    const r = hourly[idx];
-    const down = HOSTS.filter((host) => (shares[host]?.[idx]?.[1] ?? 1) < 0.5);
-    readout.textContent = `${date(r.t)} UTC \u2014 participation ${pct(r.participation)} \u00b7 ${r.validating} / 9 validating \u00b7 finality ${r.finality_lag} epochs \u00b7 ${r.missed} missed${down.length ? ` \u00b7 down: ${down.join(', ')}` : ''}`;
-  });
+  const rejected = net.rejected_payloads;
+  root.append(h('p', { class: 'reading' }, 'Early in the devnet, nodes also rejected ',
+    num(fmt.n(rejected.responses), file, 'execution_engine_new_payload'), ' payload responses across ',
+    num(String(rejected.heights), file, 'execution_engine_new_payload'), ' block heights for state-root errors. These are separate from the cross-client PBT-root samples, which showed no divergence.'));
 
   // Failure classes: one row per kind, always visible, each matched to the nearest fix per host.
-  const nearestFix = (host, t) => fixes.filter((f) => f.host === host && f.t >= t).sort((a, b) => a.t - b.t)[0];
   const recRange = (list) => {
     const rec = list.map((e) => e.recovery_s).filter((v) => v != null);
     if (!rec.length) return '\u2014';
@@ -165,23 +156,19 @@ export default async function (root, ctx) {
     const byHost = new Map();
     for (const e of events) { if (!byHost.has(e.host)) byHost.set(e.host, []); byHost.get(e.host).push(e); }
     const nodes = HOSTS.filter((host) => byHost.has(host));
-    const matchedFixes = nodes.map((host) => nearestFix(host, Math.min(...byHost.get(host).map((e) => e.t)))).filter(Boolean);
-    return { kind, nodes, byHost, events, matchedFixes };
+    return { kind, nodes, byHost, events };
   }).filter(Boolean);
 
   root.append(h('div', { class: 'lbl', style: 'margin:30px 0 10px' }, 'Failure classes'));
   root.append(h('table', { class: 'ledger net-classes' },
-    h('thead', {}, h('tr', {}, h('th', {}, 'class'), h('th', {}, 'nodes'), h('th', {}, 'count'), h('th', {}, 'back to VALID'), h('th', {}, 'fix'))),
-    h('tbody', {}, ...classRows.map(({ kind, nodes, byHost, events, matchedFixes }) => {
+    h('thead', {}, h('tr', {}, h('th', {}, 'class'), h('th', {}, 'nodes'), h('th', {}, 'count'), h('th', {}, 'back to VALID'))),
+    h('tbody', {}, ...classRows.map(({ kind, nodes, byHost, events }) => {
       const [kLabel, kCol] = KIND[kind];
       return h('tr', {},
         h('td', {}, h('span', { class: 'dot', style: `background:${kCol}` }), ' ', kLabel),
         h('td', {}, nodes.map((host, i) => [i ? ', ' : '', h('span', { style: `color:${color(host)}` }, host), ` \u00d7${byHost.get(host).length}`])),
         h('td', {}, String(events.length)),
-        h('td', {}, recRange(events)),
-        h('td', {}, matchedFixes.length
-          ? matchedFixes.map((f, i) => [i ? ' ' : '', f.url ? h('a', { class: 'chip', href: f.url, target: '_blank', rel: 'noopener' }, f.label) : h('span', { class: 'chip' }, f.label)])
-          : '\u2014'));
+        h('td', {}, recRange(events)));
     }))));
 
   // Full ledger, collapsible: grouped by day, consecutive same-kind events per node-day collapsed into one row.
@@ -237,7 +224,7 @@ export default async function (root, ctx) {
       h('thead', {}, h('tr', {}, h('th', {}, 'kind'), h('th', {}, 'node'), h('th', {}, 'when'), h('th', {}, 'back to VALID'), h('th', {}, 'note'))),
       tbody)));
 
-  root.append(h('div', { class: 'lbl', style: 'margin:20px 0 0' }, 'Fixes'));
+  root.append(h('div', { class: 'lbl', style: 'margin:20px 0 0' }, 'Client updates and recovery builds'));
   root.append(h('div', { class: 'net-fixes' }, ...fixes.map((f) => h('div', { class: 'net-fix' },
     h('span', {}, date(f.t)), '\u00b7', avatar(clientOf(f.host), 13), h('b', { style: `color:${color(f.host)}` }, f.host), '\u00b7',
     f.url ? h('a', { class: 'chip', href: f.url, target: '_blank', rel: 'noopener' }, f.label) : h('span', {}, f.label)))));
@@ -246,12 +233,13 @@ export default async function (root, ctx) {
     { label: 'slots missed', value: num(`${fmt.n(totals.missed)} / ${fmt.n(totals.slots)}`, file, 'h1_network_hourly'), note: `${pct(totals.missed / totals.slots)} of all slots` },
     { label: 'hours with a node down', value: num(pct(totals.missed_share_node_down), file, 'h2_node_hourly'), note: `of missed slots \u00b7 r = ${totals.corr}` },
     { label: 'missed, all nine up', value: num(String(totals.missed_all_up), file, 'h1_network_hourly'), note: 'slots, not a node-down hour' },
-    { label: 'reorgs seen by > 2 sentries', value: num(String(totals.network_reorgs), file, 'h4_finality_network'), note: `${fmt.n(totals.sentry_reorgs)} sentry-only events` },
-    { label: 'finality pauses', value: num(`1 \u00b7 ${fmt.hm(pauseDur)}`, file, 'h4_finality_network'), note: `${pause.validating} / 9 validating, ${pause.down.length} down` },
+    { label: 'reorgs seen by ≥ 5 sentries', value: num(String(totals.network_reorgs), file, 'h4_finality_network'), note: `${fmt.n(totals.sentry_reorgs)} sentry-only events` },
+    { label: 'prolonged finality stalls', value: num(String(net.pauses.length), file, 'network_events'), note: net.pauses.map((p) => `≈ ${Math.round(p.duration_s / 60)} min`).join(' · ') },
   ]));
 
   root.append(h('p', { class: 'reading' }, h('b', {}, 'Reading. '),
-    'The ', num(String(ledger.length), file, 'failures'), ' lines in the ledger are plumbing around the migration, not a migration failure: no wrong root, no lost state, and every replay resumed on its own \u2014 ',
-    num(`${fixes.length} fixes`, file, 'k2_recovery'), ' shipped during the nine days. The only finality pause, ', num(fmt.hm(pauseDur), file, 'h4_finality_network'),
-    ', came from ', num(String(pause.down.length), file, 'h4_finality_network'), ' nodes (', pause.down.join(', '), ') down together on fork day.'));
+    num(`${pct(totals.missed_share_node_down)} of missed slots`, file, 'h4_finality_network'), ' fell in hours with reduced node availability. The longest finality stall was on fork day, when the lowest hourly validating count was ',
+    num(`${pause.validating} / 9`, file, 'h4_finality_network'), '. Recovery included operator restarts and client updates.'),
+    h('details', { class: 'report-details' }, h('summary', {}, 'How network incidents are counted'),
+      h('p', {}, net.pause_definition, ' Participation is the median reported by the monitor; gaps are unobserved hours. VALID share uses first engine responses for selected payloads and is an hourly availability indicator. Recovery time is the next observed VALID response, not proof of sustained recovery.')));
 }

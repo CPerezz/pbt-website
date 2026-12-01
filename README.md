@@ -78,6 +78,16 @@ GitHub Pages, deployed from the `main` branch root (`.nojekyll` present so the `
 
 ## Mainnet rehearsal results
 
-`devnets/mainnet-rehearsal/` adapts the complete report from [PR #8](https://github.com/CPerezz/pbt-website/pull/8) at `f515e3e70db3ddde776571783f549a4fce0cb80f`. Its seven JSON exports live in `uploads/devnets/mainnet-rehearsal/`, unchanged from that source; the recorded run identifier remains `pbt-devnet-1`. The report uses shared utilities, styles, and client marks from `benchmarks/`, which must remain available. `/benchmarks/` and `/benchmarks/import/` redirect to the report.
+`devnets/mainnet-rehearsal/` adapts the report from [PR #8](https://github.com/CPerezz/pbt-website/pull/8). Its seven reviewed JSON exports live in `uploads/devnets/mainnet-rehearsal/`; the recorded run identifier remains `pbt-devnet-1`. The report uses shared utilities, styles, and client marks from `benchmarks/`, which must remain available. `/benchmarks/` and `/benchmarks/import/` redirect to the report.
 
-Before publishing, run `python3 uploads/benchmarks/check.py` and `python3 uploads/devnets/check.py`. The latter checks data contracts, referenced files, size, and accidental private paths; deterministic re-export also runs when the original private catalog and exporter are available.
+`scripts/export_mainnet_rehearsal.py` reads the source archive without changing it. It selects the complete parent-linked execution chain ending at the final accepted block, deduplicates the latest 50,400-block mainnet window, and derives incident summaries, latency tails, coverage and model sensitivity. The original export contract is retained with additional fields. No raw host or monitor records are copied to the website.
+
+With the source archive in the sibling directory and Python dependencies installed, regenerate and verify with:
+
+```sh
+uv run --with duckdb --with pyarrow python scripts/export_mainnet_rehearsal.py
+uv run --with duckdb --with pyarrow python uploads/devnets/check.py --require-reexport
+python3 uploads/benchmarks/check.py
+```
+
+Use the exporter's `--source` argument for another source location, and set `PBT_DATA_SOURCE` to that location for the check. The publish gate checks contracts, referenced files, size, accidental private paths and byte-identical re-export. Without source data or dependencies it explicitly reports that re-export was skipped; `--require-reexport` makes that a failure. The Overview is static; only the memory chart has a manual time scrubber.

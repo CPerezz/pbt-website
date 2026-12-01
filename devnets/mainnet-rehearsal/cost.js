@@ -46,13 +46,13 @@ export default async function (root, ctx) {
   root.append(secHead('What the machines did', [
     'For each node and state: busy cores out of ', num(String(dev.hosts.vcpu), 'devnet.json', 'hosts'),
     ', disk-busy share, time waiting on IO, and ', term('anon', 'anonymous memory'), ' as a share of the ', term('cap', 'cap'),
-    '. The grid summarizes time in each state; the memory peaks below follow the shared clock, and the disk bars separate space occupied from bytes written.'
+    '. The grid summarizes each state; use the manual scrubber to inspect memory peaks. Disk bars separate space occupied from bytes written.'
   ]));
 
   const legend = h('div', { class: 'legend', style: 'margin-bottom:10px' },
     h('span', {}, 'C · busy cores'), h('span', {}, 'D · disk busy'), h('span', {}, 'I · IO wait'),
-    h('span', {}, 'M · memory p95'), h('span', { style: `color:${COL.red}` }, 'memory ≥ ', n(pct(0.9))),
-    h('span', { class: 'muted' }, 'OOM minutes excluded · · = no state samples'));
+    h('span', {}, 'M · RSS p95'), h('span', { style: `color:${COL.red}` }, 'RSS ≥ ', n(pct(0.9))),
+    h('span', { class: 'muted' }, 'Memory excludes ±10 min around OOM events · · = no samples'));
   const grid = h('div', { class: 'cost-grid', role: 'table', 'aria-label': 'Whole-node resources by host and state' },
     h('div', { class: 'hdr', style: 'text-align:left' }, 'node / initial cap'),
     ...cost.states.map((state) => h('div', { class: 'hdr' }, state)));
@@ -73,7 +73,7 @@ export default async function (root, ctx) {
         gauge('M', pct(r.mem_p95), r.mem_p95, r.mem_p95 >= 0.9 ? COL.red : col)),
       `<b style="color:${col}">${host} · ${state}</b><br>${fmt.n(r.cpu_cores, 1)} of ${dev.hosts.vcpu} cores busy<br>` +
       `${pct(r.disk_busy)} disk busy · ${pct(r.io_wait)} IO wait<br>${pct(r.mem_p95)} memory p95 / cap<br>` +
-      `${dur(r.hours * 3600)} in this state · OOM minutes excluded`));
+      `${dur(r.hours * 3600)} in this state<br>Memory excludes ±10 min around OOM events${state === 'binary only' ? `<br>Stable sample from ${date(cost.binary_only_from[host])} UTC` : ''}`));
     }
   }
   root.append(legend, h('div', { class: 'scroll' }, grid));
@@ -148,6 +148,17 @@ export default async function (root, ctx) {
       h('p', { class: 'cost-note' }, changes.length ? ['Diamonds: geth restarted after the fork on ', n(`${Math.max(...changes.map(([, cap]) => cap))} GiB`, 'resources'), '; the larger cap makes the fraction drop.'] : 'Dim lines precede the counted run; red ticks mark OOMs.')));
   }
   root.append(panels, h('p', { class: 'cost-note' }, 'Solid / dashed / dotted lines distinguish nodes within a client. Gaps mean missing samples; dim lines precede the counted run, red ticks are recorded OOMs, and diamonds mark cap changes.'));
+  const memoryRows = cost.memory_summary.map((r) => {
+    const metrics = ['rss_gib', 'working_set_gib', 'cache_gib', 'usage_gib', 'cl_rss_gib']
+      .map((key) => h('td', {}, n(fmt.n(r[key], 1), 'resources')));
+    const internals = r.components.map((c) => h('div', {}, c.label, ' ', n(`${fmt.n(c.p95_gib, 1)} GiB`, 'internals')));
+    return h('tr', {}, h('td', {}, r.host), ...metrics, h('td', {}, ...internals));
+  });
+  root.append(h('details', { class: 'report-details' }, h('summary', {}, 'Memory composition · execution container and consensus client'),
+    h('p', {}, 'Pre-fork p95 in GiB. RSS is the execution container’s resident anonymous memory; working set and total usage also reflect file-backed memory. Each column is summarized independently and should not be added to the others.'),
+    h('div', { class: 'scroll' }, h('table', { class: 'ledger' },
+      h('thead', {}, h('tr', {}, ...['Node', 'EL RSS', 'EL working set', 'EL cache', 'EL total usage', 'CL RSS', 'Client internals'].map((label) => h('th', {}, label)))),
+      h('tbody', {}, ...memoryRows)))));
 
   const disk = cost.disk, runs = disk.runs;
   root.append(h('div', { class: 'cost-sub' }, h('span', { class: 'lbl' }, 'Disk per ', n(`${Math.min(...dev.nodes.map((node) => node.cap_gib))} GiB`, 'c1_run_resources'), ' run'),
@@ -168,7 +179,8 @@ export default async function (root, ctx) {
   runs.forEach((r, i) => {
     const [host, method] = r.run_id.split('/'), col = color(host), y = TOP + i * 43;
     const tip = `<b style="color:${col}">${host} · ${method === 'self' ? 'self-conversion' : 'snapshot import'}</b><br>` +
-      `peak datadir <b>${fmt.n(r.peak_datadir_tib, 2)} TiB</b><br>build + verify written ${fmt.n(r.written_core_gib, 1)} GiB<br>` +
+      `before the run ${fmt.n(r.before_datadir_gib, 1)} GiB<br>peak datadir <b>${fmt.n(r.peak_datadir_gib, 1)} GiB</b><br>` +
+      `additional datadir <b>+${fmt.n(r.peak_growth_gib, 1)} GiB (${fmt.n(r.peak_growth_fraction * 100, 1)}%)</b><br>build + verify written ${fmt.n(r.written_core_gib, 1)} GiB<br>` +
       `replay written ${fmt.n(r.written_replay_gib, 1)} GiB<br>input ${fmt.n(r.input_gib, 1)} GiB · scratch ${fmt.n(r.scratch_gib, 1)} GiB<br>` +
       `released at the fork ${fmt.n(r.released_gib)} GiB`;
     diskSvg.append(s('text', { x: 0, y: y + 9, 'font-size': 11, fill: col, text: host }),
@@ -193,17 +205,17 @@ export default async function (root, ctx) {
     Object.entries(cost.machines[host]).map(([state, r]) => ({ host, state, ...r }))).sort((a, b) => b.mem_p95 - a.mem_p95)[0];
   const self = runs.filter((r) => r.run_id.endsWith('/self')), imports = runs.filter((r) => r.run_id.endsWith('/import'));
   root.append(strip([
-    { label: 'cores while building', value: n(`${range(building.map((r) => r.cpu_cores))} c`), note: ['of ', num(String(dev.hosts.vcpu), 'devnet.json', 'hosts'), ' cores · build + verify'] },
+    { label: 'mean busy cores · building', value: n(`${range(building.map((r) => r.cpu_cores))} c`), note: ['of ', num(String(dev.hosts.vcpu), 'devnet.json', 'hosts'), ' vCPU · includes consensus work'] },
     { label: 'cores after the fork', value: n(`≈ ${fmt.n(after[Math.floor(after.length / 2)], 0)} core`), note: ['median node · range ', n(range(after)), ' cores'] },
     { label: 'disk busy while building', value: n(`${range(building.map((r) => r.disk_busy * 100), 0)} %`), note: 'busy share, not bytes written' },
-    { label: 'memory: the only shortage', value: n(`${pct(memoryMax.mem_p95)} p95`), note: [memoryMax.host, ' · ', memoryMax.state, ' · ', n(`${smallCap} GiB`, 'resources'), ' cap'] },
+    { label: 'highest RSS p95 · smaller caps', value: n(`${pct(memoryMax.mem_p95)} p95`), note: [memoryMax.host, ' · ', memoryMax.state, ' · ', n(`${smallCap} GiB`, 'resources'), ' initial cap'] },
     { label: 'peak datadir · self', value: n(`${range(self.map((r) => r.peak_datadir_tib), 2)} TiB`, 'c1_run_resources'), note: 'self-conversion peaks while building' },
     { label: 'peak datadir · import', value: n(`${range(imports.map((r) => r.peak_datadir_tib), 2)} TiB`, 'c1_run_resources'), note: 'imports peak during replay' },
     { label: 'written · build + replay', value: n(`${range(runs.map((r) => (r.written_core_gib + r.written_replay_gib) / 1024), 2)} TiB`, 'c1_run_resources'), note: 'counted runs · not occupied space' },
     { label: 'released at the fork', value: n(`${range(runs.map((r) => r.released_gib), 0)} GiB`, 'n1_fork'), note: 'Nethermind retained most of its space' },
   ]));
   root.append(h('p', { class: 'reading' }, h('b', {}, 'Reading. '),
-    n(`${smallCap} GiB`, 'c1_run_resources'), ' worked on every client; ', num(`${dev.eip7870.full_ram_gb} GB`, 'devnet.json', 'hosts'), ' is a comfortable budget, with memory the only resource that ran short. A ', term('import', 'snapshot import'), ' peaks in its replay, a ', term('self', 'self-conversion'), ' while building. Disk is about writes, not size: ',
+    'The completed migration runs fit within their initial execution-container caps, though some needed OOM recovery. All geths later restarted with 64 GiB caps. The counted runs wrote ',
     n(`${range(runs.map((r) => (r.written_core_gib + r.written_replay_gib) / 1024), 2)} TiB`, 'c1_run_resources'), ' written for a ',
     n(`${range(runs.map((r) => r.peak_datadir_tib), 2)} TiB`, 'c1_run_resources'), ' peak datadir.'));
 }

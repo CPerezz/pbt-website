@@ -40,9 +40,21 @@ export default async function (root, ctx) {
   const mg = dev.load.mgas_s, ratio = (v) => fmt.n(v / mg.mainnet, 1);
 
   root.append(secHead('Setup',
-    [`Every node ran on the same host \u2014 ${dev.hosts.vcpu} vCPU, ${fmt.n(dev.hosts.ram_gib, 1)} GiB of memory, one ${fmt.n(dev.hosts.disk_tib, 2)} TiB disk \u2014 with execution caps at half or less of what `,
-      term('eip7870', 'EIP-7870'), ' asks for a full node. ',
-      'Nine nodes of four clients built their binary tree three ways on builds rebuilt through the fork, under a load spamoor pushed well past mainnet\u2019s.']));
+    [`Each node had an identical host: ${dev.hosts.vcpu} vCPU, ${fmt.n(dev.hosts.ram_gib, 1)} GiB RAM and one ${fmt.n(dev.hosts.disk_tib, 2)} TiB disk. Execution containers initially had 16 or 32 GiB caps; `,
+      term('eip7870', 'EIP-7870'), ' recommends whole-machine resources for the execution and consensus clients together. The load generator was spamoor.']));
+
+  const state = dev.state;
+  const stateCounts = [
+    ['Accounts', state.accounts, 1e6, 0, 'million', true],
+    ['Storage slots', state.slots, 1e9, 2, 'billion', true],
+    ['Contract codes', state.codes, 1e6, 1, 'million', true],
+    ['Binary-tree leaves', state.leaves, 1e9, 2, 'billion', false],
+  ];
+  root.append(h('div', { class: 'panel setup-state' },
+    h('span', { class: 'lbl' }, 'Snapshot anchor state · block ', num(fmt.n(state.anchor_block), 'devnet.json', 'state')),
+    h('p', { class: 'reading' }, 'Mainnet-derived state expanded synthetically for the rehearsal. Snapshot imports used this anchor; self-conversions built from their own later state.'),
+    h('dl', { class: 'setup-state-counts' }, ...stateCounts.map(([label, count, unit, digits, suffix, approximate]) =>
+      h('div', {}, h('dt', {}, label), h('dd', {}, num(`${approximate ? '≈ ' : ''}${fmt.n(count / unit, digits)} ${suffix}`, 'devnet.json', 'state')))))));
 
   // --- Hosts vs EIP-7870 ---------------------------------------------------
   const bars = (label, items, fmtVal) => {
@@ -58,6 +70,7 @@ export default async function (root, ctx) {
   };
   const eip = dev.eip7870;
   const memItems = [
+    { name: 'Host RAM', val: dev.hosts.ram_gib * 2 ** 30, col: COL.ink2, tip: 'Physical RAM available to the host, including the consensus client and operating-system caches.' },
     { name: `16 GiB \u00d75`, val: 16 * 2 ** 30, col: COL.green, tip: `<b>16 GiB</b> = ${fmt.n(16 * 2 ** 30 / 1e9, 1)} GB \u00b7 5 hosts (geth-1/3, nethermind-1, besu-1, erigon-2)` },
     { name: `32 GiB \u00d74`, val: 32 * 2 ** 30, col: COL.green, tip: `<b>32 GiB</b> = ${fmt.n(32 * 2 ** 30 / 1e9, 1)} GB \u00b7 4 hosts (geth-2, nethermind-2, besu-2, erigon-1)` },
     { name: 'EIP-7870 full', val: eip.full_ram_gb * 1e9, col: COL.muted, tip: `<b>${eip.full_ram_gb} GB</b> \u00b7 EIP-7870\u2019s full-node recommendation` },
@@ -74,7 +87,7 @@ export default async function (root, ctx) {
     { name: `EIP-7870 attester \u00b7 ${eip.attester_cpu}`, val: threads(eip.attester_cpu), col: COL.muted, tip: `<b>${eip.attester_cpu}</b> \u00b7 EIP-7870\u2019s attester recommendation` },
   ];
   root.append(h('div', { class: 'panel', style: 'display:grid;gap:16px' },
-    bars('memory', memItems, (v) => `${fmt.n(v / 1e9, 1)} GB`),
+    bars('memory · EL caps and whole-machine budgets', memItems, (v) => `${fmt.n(v / 1e9, 1)} GB`),
     bars('disk', diskItems, (v) => `${fmt.n(v / 1e12, 2)} TB`),
     bars('cpu', cpuItems, (v) => `${v} threads`)));
 
@@ -102,7 +115,7 @@ export default async function (root, ctx) {
     h('span', { class: 'lbl' }, 'the three methods'),
     pipe('import',
       h('span', {}, 'snapshot + ', term('preimages', 'preimages'), ' (', num(`${inputGib} GiB`, 'cost.json', 'c1_run_resources'), ')'),
-      h('span', {}, `verify vs #${fmt.n(dev.state.anchor_block)} (`, term('check1', 'check 1'), ' \u00b7 ', term('check2', 'check 2'), ')'),
+      h('span', {}, `checks at #${fmt.n(dev.state.anchor_block)} (`, term('check1', 'check 1'), ' / ', term('check2', 'check 2'), ' · varies by run)'),
       'write the tree',
       h('span', {}, term('replay', 'replay'), ' ', num(`${Math.round(impLo / 1000)}\u2013${Math.round(impHi / 1000)}k`, 'methods.json', 'd2_replay'), ' blocks')),
     pipe('self-conversion',
@@ -119,7 +132,7 @@ export default async function (root, ctx) {
     { key: 'mgas', label: 'gas / block', unit: 'Mgas', d: 1 },
     { key: 'txs', label: 'txs / block', unit: 'txs', d: 0 },
     { key: 'writes', label: 'writes / block', unit: 'writes', d: 0 },
-    { key: 'creates', label: 'creates / block', unit: 'creates', d: 0 },
+    { key: 'creates', label: 'code changes / creations', unit: 'code changes (devnet) or creations (mainnet)', d: 0 },
   ];
   const eraPanel = ({ key, label, unit, d }) => {
     const max = Math.max(...dev.load.eras.map((e) => e[key]));
@@ -193,14 +206,12 @@ export default async function (root, ctx) {
   const xen = dev.load.eras.find((e) => e.id === 'xen'), base = dev.load.eras.find((e) => e.id === 'mainnet');
   const diskRatio = fmt.n(diskBytes / eipDiskBytes, 2);
   root.append(strip([
-    { label: 'memory caps', value: num('16 / 32 GiB', 'devnet.json', 'hosts'), note: [term('eip7870', 'EIP-7870'), ' asks 32 / 64 GB \u2014 \u2248\u00bd of a full node\u2019s RAM'] },
+    { label: 'initial EL caps', value: num('16 / 32 GiB', 'devnet.json', 'hosts'), note: 'Consensus client and host memory are separate · geth raised to 64 GiB after the fork' },
     { label: 'disk', value: num(`${diskRatio}\u00d7`, 'devnet.json', 'hosts'), note: `${fmt.n(dev.hosts.disk_tib, 2)} TiB fitted (${fmt.n(diskBytes / 1e12, 2)} TB) vs EIP-7870\u2019s ${eip.disk_tb} TB` },
     { label: 'cores', value: num(String(dev.hosts.vcpu), 'devnet.json', 'hosts'), note: 'vCPU per host, shared with the consensus client' },
     { label: 'sustained throughput', value: num(`${ratio(mg.before)}\u2013${ratio(mg.under)}\u00d7`, 'devnet.json', 'workload_devnet'), note: `${mg.before}/${mg.under}/${mg.after_fork} Mgas/s before/under/after the fork vs mainnet\u2019s ${mg.mainnet}` },
-    { label: 'XEN load block', value: num(`${fmt.n(xen.mgas, 0)} Mgas`, 'devnet.json', 'workload_devnet'), note: `${fmt.n(xen.writes / base.writes, 1)}\u00d7 mainnet\u2019s writes \u00b7 ${fmt.n(xen.creates / base.creates, 1)}\u00d7 creates, every other block near-empty` },
+    { label: 'XEN load · large blocks', value: num(`${fmt.n(xen.mgas, 0)} Mgas`, 'devnet.json', 'workload_devnet'), note: `${fmt.n(xen.writes / base.writes, 1)}\u00d7 mainnet’s writes per large block · ${Math.round(dev.load.xen_empty_share * 100)} % of load-era blocks near-empty` },
   ]));
   root.append(h('p', { class: 'reading' },
-    h('b', {}, 'Reading. '), 'Every cap sits at half or less of ', term('eip7870', 'EIP-7870'), "\u2019s ask, and the fitted disk is ", diskRatio, '\u00d7 its 4 TB; nothing here needed more than that to migrate a mainnet-sized state. ',
-    "Spamoor's XEN load filled every other block to ", fmt.n(xen.mgas, 0), ' Mgas with ', fmt.n(xen.creates / base.creates, 1),
-    '\u00d7 mainnet\u2019s contract creations \u2014 a full-then-empty pattern EIP-1559\u2019s base fee would not let mainnet itself produce.'));
+    h('b', {}, 'Reading. '), 'The devnet sustained about three times the sampled mainnet gas throughput before the fork. Its storage-heavy XEN traffic alternated large and near-empty blocks; it was a controlled stress workload, not a replay of mainnet transactions.'));
 }

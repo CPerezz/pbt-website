@@ -27,7 +27,7 @@ export default async function (root, ctx) {
     #methods .methods-detail .k { min-width: 132px; font-size: 11px }
     #methods .methods-verify { margin-top: 6px; color: var(--ink2); font-size: 11px; overflow-wrap: anywhere }
     #methods .methods-model { margin-top: 24px }
-    #methods .methods-model p { margin: 6px 0 12px; font-size: 12px; color: var(--ink2); max-width: 920px }
+    #methods .methods-model p { margin: 6px 0 12px; font-size: 12px; color: var(--ink2); max-width: var(--report-text-width) }
     #methods .methods-readout { gap: 10px; margin-top: 12px }
     #methods .methods-readout .panel { display: flex; flex-direction: column; gap: 7px; font-size: 12px; padding: 10px 12px }
     #methods .methods-readout .methods-client { justify-content: space-between }
@@ -90,7 +90,8 @@ export default async function (root, ctx) {
         const fill = p.kind === 'replay' ? `url(#methods-replay-${r.client})` : p.kind === 'verify' ? COL.green : col;
         const label = p.name.replace(/^U\S+\s+/, '');
         const tip = `<b>${r.host} · ${r.method}</b><br>${p.name}<br><b>${dur(p.end_s - p.start_s)}</b><br>` +
-          `elapsed ${elapsed(p.start_s)} → ${elapsed(p.end_s)}<br>${fmt.n(r.replay_blocks)} blocks replayed in this run`;
+          `elapsed ${elapsed(p.start_s)} → ${elapsed(p.end_s)}<br>${fmt.n(r.replay_blocks)} blocks replayed in this run` +
+          `${r.completion_basis === 'inferred' ? '<br>Completion inferred from CPU and disk activity.' : ''}`;
         const phase = s('g', { 'data-phase': p.name, tabindex: 0, role: 'img', 'aria-label': `${r.host} ${r.method}: ${p.name}, ${dur(p.end_s - p.start_s)}` },
           s('title', {}, `${p.name}: ${dur(p.end_s - p.start_s)}; ${elapsed(p.start_s)} → ${elapsed(p.end_s)}; ${fmt.n(r.replay_blocks)} blocks replayed`),
           s('rect', { x: x(p.start_s), y: y + 3, width: Math.max(width, 1), height: 22, fill, opacity: p.kind === 'verify' ? 0.8 : 1, stroke: COL.bg, 'stroke-width': 0.5 }));
@@ -117,19 +118,26 @@ export default async function (root, ctx) {
     matrix.append(h('div', { class: 'methods-client', style: `color:${CLIENT[client]}` }, avatar(client, 20), NAME[client]));
     for (const method of ['import', 'self']) {
       const r = runs16.filter((run) => run.client === client && run.method === method).sort((a, b) => a.t_total_s - b.t_total_s)[0];
-      const unchecked = r.verify.startsWith('none');
+      const unchecked = !r.verified_before_fork;
       matrix.append(h('div', { class: 'cell', 'data-run': r.run_id },
         h('div', { class: 'methods-run' }, h('span', { class: 'methods-method' }, method === 'self' ? 'Self-conversion' : 'Import'),
           h('b', { style: `color:${CLIENT[client]}` }, r.host), h('span', { class: 'muted' }, '·'), n(h('code', {}, r.build))),
-        detail(unchecked ? 'Tree built, unchecked' : 'Tree verified in', n(dur(r.t_core_s))),
-        detail('At the head in', n(dur(r.t_total_s))),
+        detail(unchecked ? 'Tree built in' : 'Tree checked in', n(dur(r.t_core_s))),
+        detail('At the head in', hover(n(`${r.completion_basis === 'inferred' ? '≈ ' : ''}${dur(r.t_total_s)}`), r.synced_source)),
         detail('Blocks replayed', n(fmt.n(r.replay_blocks))),
-        detail('Peak memory', memory(r.mem_core), '→', memory(r.mem_replay)),
-        detail('OOM kills in run', n(String(r.oom_kills), 'failures', { style: `color:${r.oom_kills > 0 ? COL.red : COL.ink}` })),
+        detail('Peak RSS · build → replay', memory(r.mem_core), '→', memory(r.mem_replay)),
+        detail('OOM events in run', n(String(r.oom_kills), 'failures', { style: `color:${r.oom_kills > 0 ? COL.red : COL.ink}` })),
         h('div', { class: 'methods-verify' }, h('span', { class: 'k' }, 'Verification: '), ...verification(r.verify))));
     }
   });
   root.append(matrix);
+  root.append(h('p', { class: 'methods-note' }, 'Times describe completed runs. ≈ marks Nethermind’s inferred catch-up endpoint; verification checks are listed for each run.'),
+    h('details', { class: 'report-details' }, h('summary', {}, 'Earlier attempts and measurement coverage'),
+      h('div', { class: 'scroll' }, h('table', { class: 'ledger' },
+        h('thead', {}, h('tr', {}, ...['Run', 'Attempts', 'From first deployment to head', 'Memory coverage · build / replay'].map((label) => h('th', {}, label)))),
+        h('tbody', {}, ...data.runs.map((r) => h('tr', {}, h('td', {}, r.run_id), h('td', {}, n(String(r.attempts))),
+          h('td', {}, n(`${r.completion_basis === 'inferred' ? '≈ ' : ''}${dur(r.elapsed_from_first_attempt_s)}`)),
+          h('td', {}, n(`${pct(r.memory_coverage.core)} / ${pct(r.memory_coverage.replay)}`, 'c1_run_resources')))))))));
 
   // Snapshot-age model, not the heavier synthetic history measured in the bars above.
   const projection = data.projection, ages = projection.ages_d, models = projection.clients;
@@ -175,14 +183,22 @@ export default async function (root, ctx) {
       h('div', { class: 'methods-client', style: `color:${CLIENT[client]}` },
         h('span', { class: 'who' }, avatar(client, 17), NAME[client]), winner),
       h('div', { class: 'methods-times' }, h('span', {}, 'import ', imp), h('span', {}, 'self ', self)),
-      h('div', { class: 'muted', style: 'font-size:11px' }, 'Breakeven: ',
-        m.breakeven_d == null && m.wins === 'self' ? n('never · self always wins', 'j2_projection') : n(`${fmt.n(m.breakeven_d, 1)} days`, 'j2_projection')));
+      h('div', { class: 'muted', style: 'font-size:11px' }, 'Model breakeven: ',
+        m.breakeven_d == null && m.wins === 'self' ? n('self faster at every modeled age', 'j2_projection') : n(`${fmt.n(m.breakeven_d, 1)} days`, 'j2_projection')));
   }));
-  root.append(h('div', { class: 'panel methods-model' },
+  const modelBox = h('div', { class: 'panel' },
     h('div', { class: 'row methods-controls' }, h('span', { class: 'lbl' }, 'How old can the snapshot be?'),
       h('span', { class: 'legend' }, h('span', {}, sw(COL.ink2), 'import'), h('span', {}, sw('repeating-linear-gradient(90deg,var(--ink2) 0 5px,transparent 5px 8px)'), 'self-conversion'))),
-    h('p', {}, 'The import’s ', term('bal', 'replay'), ' grows with every block since the snapshot, while self-conversion does not; this model scales live-block replay to mainnet’s storage writes, rather than the devnet’s ', term('synthetic', 'synthetic history'), '.'),
-    h('label', { class: 'slider' }, h('span', { class: 'lbl' }, 'Snapshot age'), input, ageLabel), scroll(svg), readout));
+    h('p', {}, 'Model for the 16 GiB runs: an older snapshot needs more replay. Live replay is scaled to mainnet’s storage-write volume; the self-conversion line uses the same replay rate.'),
+    h('label', { class: 'slider' }, h('span', { class: 'lbl' }, 'Snapshot age'), input, ageLabel), scroll(svg), readout);
+  const be = (v) => v == null ? 'self at all ages' : `${fmt.n(v, 1)} days`;
+  root.append(h('details', { class: 'methods-model report-details' }, h('summary', {}, 'Snapshot-age model · explore import vs self-conversion'), modelBox,
+    h('p', {}, 'Sensitivity: the synthetic-history rate gives a second scenario. The two scenarios are assumptions, not confidence bounds; geth and Nethermind have only a few minutes of live replay samples.'),
+    h('div', { class: 'scroll' }, h('table', { class: 'ledger' },
+      h('thead', {}, h('tr', {}, ...['Import run', 'Cap', 'Live-rate breakeven', 'Synthetic-rate breakeven', 'Live intervals / duration'].map((label) => h('th', {}, label)))),
+      h('tbody', {}, ...projection.sensitivity.map((r) => h('tr', {}, h('td', {}, r.run_id), h('td', {}, n(`${r.cap_gib} GiB`, 'j2_projection')),
+        h('td', {}, n(be(r.breakeven_d), 'j2_projection')), h('td', {}, n(be(r.conservative_d), 'j2_projection')),
+        h('td', {}, n(`${r.live_intervals} / ${dur(r.live_seconds)}`, 'd3_replay_by_era')))))))));
   function updateAge(age) {
     const i = ages.indexOf(age);
     ageNumber.textContent = `${age} days`;
@@ -202,17 +218,14 @@ export default async function (root, ctx) {
     return `${format(Math.min(...values))}–${format(Math.max(...values))}`;
   };
   root.append(strip([
-    { label: 'Import · tree verified', value: n(range('import', 't_core_s', dur)), note: ['Self: ', n(range('self', 't_core_s', dur)), ' · built, not independently checked on every client'] },
+    { label: 'Import · tree built', value: n(range('import', 't_core_s', dur)), note: ['Self: ', n(range('self', 't_core_s', dur)), ' · verification differs by run'] },
     { label: 'Import · at the head', value: n(range('import', 't_total_s', dur)), note: ['Self: ', n(range('self', 't_total_s', dur))] },
     { label: 'Import · blocks replayed', value: n(range('import', 'replay_blocks', fmt.n)), note: ['Self: ', n(range('self', 'replay_blocks', fmt.n)), ' blocks'] },
-    ...CLIENTS.map((client) => ({ label: `${NAME[client]} · breakeven`,
-      value: n(models[client].breakeven_d == null ? 'never' : `${fmt.n(models[client].breakeven_d, 1)} days`, 'j2_projection'),
-      note: models[client].wins === 'self' ? 'Self-conversion wins even with a fresh snapshot' : 'Self-conversion wins beyond this snapshot age' })),
   ]));
   const nm = (method) => runs16.find((r) => r.client === 'nethermind' && r.method === method);
   root.append(h('p', { class: 'reading' }, h('b', {}, 'Reading. '),
-    'Import needs the snapshot package, its anchor, and about a week of replay; self-conversion needs only the preimage file and replays the blocks produced while it builds. ',
-    'Nethermind’s scan-and-build self path is the slow one today: ', n(`${fmt.n(nm('self').t_core_s / nm('import').t_core_s, 1)}×`),
+    'Imports replayed roughly a week’s block count; self-conversions replayed the blocks produced while building. ',
+    'Nethermind’s self build took ', n(`${fmt.n(nm('self').t_core_s / nm('import').t_core_s, 1)}×`),
     ' the import stream’s tree-building time. ',
     'A built tree is not necessarily a checked tree: Nethermind and Besu’s self-conversions had no in-client verification until the fork’s header.'));
 }
