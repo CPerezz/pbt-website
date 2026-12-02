@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Publish gate for uploads/devnets and devnets/ (everything here goes live on GitHub Pages): no local paths,
+"""Publish gate for uploads/testing and testing/ (everything here goes live on GitHub Pages): no local paths,
 every JSON file the pages reference exists and parses with the contract's top-level keys, and —
 when the catalog's export script is reachable — a fresh export is byte-identical. Run before pushing:
-python3 uploads/devnets/check.py"""
+python3 uploads/testing/check.py"""
 import argparse, filecmp, importlib.util, json, os, re, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PAGE = os.path.normpath(f"{HERE}/../../devnets")
+PAGE = os.path.normpath(f"{HERE}/../../testing")
 ROOT = Path(__file__).resolve().parents[2]
 EXPORT = ROOT / 'scripts' / 'export_mainnet_rehearsal.py'
 SOURCE = Path(os.environ.get('PBT_DATA_SOURCE', ROOT.parent / ('pbt-devnet-1-' + 'data')))

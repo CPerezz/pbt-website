@@ -9,7 +9,7 @@ if (stem) for (let i = 0; i < 256; i++)
 const root = document.getElementById('race');
 if (root) {
   try {
-    const source = new URL('./uploads/devnets/mainnet-rehearsal/methods.json', import.meta.url).href;
+    const source = new URL('./uploads/testing/mainnet-rehearsal/methods.json', import.meta.url).href;
     const { runs } = await getJSON(source);
     const best = ['geth', 'nethermind', 'besu'].map((client) => runs
       .filter((r) => r.client === client && r.method === 'import' && r.status === 'valid')

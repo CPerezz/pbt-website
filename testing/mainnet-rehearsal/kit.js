@@ -2,7 +2,7 @@
 import { CLIENT, COL, GLOSSARY, REDUCED, avatar, fmt, getJSON, h, hover, s } from '../../benchmarks/bench.js';
 export { CLIENT, COL, REDUCED, avatar, countUp, fmt, h, hover, onVisible, s, scale, secHead, scramble } from '../../benchmarks/bench.js';
 
-export const BASE = new URL('../../uploads/devnets/mainnet-rehearsal/', import.meta.url).href;
+export const BASE = new URL('../../uploads/testing/mainnet-rehearsal/', import.meta.url).href;
 export const data = (file) => getJSON(BASE + file);
 
 export const HOSTS = ['geth-1', 'geth-2', 'geth-3', 'nethermind-1', 'nethermind-2', 'besu-1', 'besu-2', 'erigon-1', 'erigon-2'];

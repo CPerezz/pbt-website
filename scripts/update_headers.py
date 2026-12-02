@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = [ROOT / 'index.html', ROOT / 'lab.html', ROOT / 'performance-and-testing/index.html', ROOT / 'offline-migration/index.html', *sorted((ROOT / 'devnets').rglob('*.html')), *sorted((ROOT / 'design-notes').rglob('*.html'))]
+PAGES = [ROOT / 'index.html', ROOT / 'lab.html', ROOT / 'offline-migration/index.html', *sorted((ROOT / 'testing').rglob('*.html')), *sorted((ROOT / 'design-notes').rglob('*.html'))]
 
 for page in PAGES:
     text = page.read_text()
@@ -13,7 +13,7 @@ for page in PAGES:
     <a class="site-logo" href="{prefix}" aria-label="PBT Lab home">PBT·LAB</a>
     <nav class="site-nav" aria-label="Primary">
       <a href="{prefix}lab.html">Explore</a>
-      <a href="{prefix}performance-and-testing/">Performance and testing</a>
+      <a href="{prefix}testing/">Performance and testing</a>
       <a href="{prefix}offline-migration/">Offline migration</a>
       <a href="{prefix}design-notes/">Design notes</a>
     </nav>

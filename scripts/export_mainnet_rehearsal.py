@@ -345,7 +345,7 @@ def enrich(e, files):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source',type=Path,default=SITE.parent/'pbt-devnet-1-data')
-    parser.add_argument('--out',type=Path,default=SITE/'uploads/devnets/mainnet-rehearsal')
+    parser.add_argument('--out',type=Path,default=SITE/'uploads/testing/mainnet-rehearsal')
     args=parser.parse_args()
     source=args.source.resolve();out=args.out.resolve()
     sys.path.insert(0,str(source));os.chdir(source)
