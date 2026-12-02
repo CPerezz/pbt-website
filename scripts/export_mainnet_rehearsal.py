@@ -94,17 +94,73 @@ def prepare(db):
         GROUP BY 1,2""")
 
 
+def resource_timeseries(q, t0, t1):
+    """Ten-minute resource samples; retain nulls so missing metrics stay gaps."""
+    rows = q(f"""SELECT host, epoch(time_bucket(INTERVAL '10 min', t)),
+        avg(host_cpu_busy), max(mem_rss / nullif(mem_limit, 0)), max(datadir) / 2^40
+        FROM resources WHERE epoch(t) BETWEEN {int(t0)} AND {int(t1)}
+        GROUP BY 1, 2 ORDER BY 1, 2""")
+    hosts = {}
+    for host, t, cpu, memory, disk in rows:
+        hosts.setdefault(host, []).append([int(t), *[
+            round(value, 4) if value is not None else None for value in (cpu, memory, disk)]])
+    return {'bucket_seconds': 600,
+            'columns': ['timestamp', 'mean_cpu_cores', 'peak_memory_fraction', 'peak_datadir_tib'],
+            'hosts': hosts}
+
+
+def resource_phase_stats(q, t0, t1, fork):
+    """Quantiles of raw samples, never quantiles of ten-minute aggregates."""
+    rows = q(f"""WITH periods AS (
+        SELECT host, start AS t0, synced AS t1, 'conversion' AS phase
+        FROM a1_runs WHERE status='valid' AND synced IS NOT NULL
+        UNION ALL
+        SELECT host,t0,least(t1,to_timestamp({int(fork)})), 'dual'
+        FROM c0_states WHERE state IN
+          ('synced','synced (load)','dual (hex+bin)','dual (hex+bin) (load)')
+      ), samples AS (
+        SELECT r.host,p.phase,r.t,r.host_cpu_busy AS cpu,
+          r.mem_rss/nullif(r.mem_limit,0) AS memory
+        FROM resources r JOIN (SELECT DISTINCT host,phase FROM periods) p USING(host)
+        WHERE epoch(r.t) BETWEEN {int(t0)} AND {int(t1)}
+          AND EXISTS (SELECT 1 FROM periods w WHERE w.host=r.host AND w.phase=p.phase
+            AND r.t>=w.t0 AND r.t<w.t1)
+      ) SELECT host,phase,quantile_cont(cpu,.5),quantile_cont(cpu,.95),count(cpu),
+          quantile_cont(memory,.5),quantile_cont(memory,.95),count(memory)
+        FROM samples GROUP BY 1,2 ORDER BY 1,2""")
+    result = {}
+    for host,phase,cm,cp,cn,mm,mp,mn in rows:
+        result.setdefault(host,{})[phase] = {
+            metric: {'median':round(median,4) if median is not None else None,
+                     'p95':round(p95,4) if p95 is not None else None,'samples':count}
+            for metric,median,p95,count in [('cpu',cm,cp,cn),('memory',mm,mp,mn)]}
+    return result
+
+
 def enrich(e, files):
     q = e.q
     dev, methods, val, cost, fork, net = [files[n+'.json'] for n in ('devnet','methods','validating','cost','fork','network')]
     dev['roots']['samples'] = dev['roots']['heights']
     dev['roots']['heights'] = q('SELECT count(DISTINCT height) FROM roots WHERE nodes_with_root>=2')[0][0]
     dev['state']['approximate'] = ['accounts','slots','codes']
-    # The mainnet comparison is historical, rather than "mainnet today".
+    # Retain the historical window for the optional replay model, not as a
+    # gas-throughput baseline for this differently configured rehearsal.
     mn = q('SELECT min(block_number),max(block_number),min(ts),max(ts),avg(gas_used)/1e6 FROM workload_mainnet WHERE "window"=\'recent\'')[0]
-    dev['load']['mainnet_window'] = dict(zip(('first_block','last_block','t0','t1','mean_mgas'),mn))
-    dev['load']['mgas_s']['mainnet'] = round(mn[4]/12,2)
-    dev['load']['eras'][0]['label'] = 'mainnet · October 2026'
+    dev['load']['mainnet_window'] = dict(zip(('first_block','last_block','t0','t1'),mn[:4]))
+    dev['load'].pop('mgas_s', None)
+    eras = {era['id']:era for era in dev['load']['eras'] if era['id']!='mainnet'}
+    dev['load']['eras'] = [eras[key] for key in ('synthetic','pre','xen')]
+    for key,label in [('synthetic','IO-heavy replay window'),('pre','Normal mainnet-like load'),('xen','XEN stress load · large blocks')]:
+        eras[key]['label'] = label
+    gas_limits = q("SELECT min(gas_limit),max(gas_limit) FROM workload_devnet WHERE era LIKE 'live%' OR era='synthetic N+1→genesis'")[0]
+    assert gas_limits == (200000000,200000000), 'Unexpected rehearsal block gas limit'
+    migration_blocks,mean_gas = q('''SELECT count(*),avg(gas_used) FROM workload_devnet w
+        WHERE EXISTS(SELECT 1 FROM a1_runs a WHERE a.status='valid'
+          AND w.t>=a.start AND w.t<a.synced)''')[0]
+    dev['load']['gas'] = {'limit':gas_limits[0],'target':gas_limits[0]//2,
+        'migration_mean_used':round(mean_gas),'migration_blocks':migration_blocks,
+        'mean_definition':'Distinct selected-chain blocks produced while at least one completed migration was building or catching up; overlapping run windows counted once.'}
+    dev['load']['io_definition'] = 'Storage writes and code changes are logical state-access counts from stratified block-access-list samples, not physical disk IO. XEN figures describe sampled blocks using at least 150M gas; other phases include all sampled blocks.'
     dev['load']['selection'] = 'Connected payload chain ending at the last block accepted by the most nodes; one observation per payload.'
     chain = q('SELECT min(number),max(number),count(*) FROM selected_chain')[0]
     dev['load']['selected_blocks'] = chain[2]
@@ -150,7 +206,7 @@ def enrich(e, files):
         assert processing_mgas_s > 0, 'A positive engine processing rate is required'
         live_runs.append(dict(run_id=rid,method=method,build_valid_blocks=build_blocks,
             replay_valid_blocks=replay_blocks,network_mgas_s=round(network_mgas_s,3),validated_mgas_s=round(validated_mgas_s,3),processing_mgas_s=round(processing_mgas_s,1)))
-    methods['live_operation'] = {'runs':live_runs,'mainnet_reference_mgas_s':round(mn[4]/12,3),
+    methods['live_operation'] = {'runs':live_runs,
         'definition':'Network gas throughput is selected-chain gas processed during each completed build-and-replay window divided by its elapsed time. It describes the observed workload, not client throughput or migration overhead.',
         'validation_definition':'Per-node wall-clock validation rate is gas in selected live payloads with a first VALID engine response during the run, divided by the full build-and-replay elapsed time, including interruptions.',
         'processing_definition':'Client processing throughput is total gas in selected live payloads divided by total engine_newPayload duration for first VALID responses during the migration run: sum(gas_used) / sum(duration_ms) / 1000 Mgas/s. Idle time between blocks is excluded. This is measured processing throughput, not a controlled capacity or migration-overhead benchmark.'}
@@ -167,7 +223,19 @@ def enrich(e, files):
     methods['projection']['sensitivity'] = sensitivity
     methods['projection']['assumptions'] = '12-second blocks; replay throughput scales linearly with storage writes. Import and self models share the import replay rate. Synthetic replay provides an alternative sensitivity case.'
 
-    # Add latency tails to the existing heat-grid tooltips, not another chart.
+    # Live block latency during each completed conversion, kept separate by
+    # method even when the same host completed both import and self-conversion.
+    val['conversion'] = []
+    for run in methods['runs']:
+        median,p95,p99,count = q(f'''SELECT median(b.np_ms),quantile_cont(b.np_ms,.95),
+            quantile_cont(b.np_ms,.99),count(*) FROM blocks_node b JOIN a1_runs a
+            ON b.host=a.host AND b.t>=a.start AND b.t<a.synced
+            WHERE a.run_id='{run['run_id']}' AND b.status='VALID' AND b.gas_used>=50e6''')[0]
+        assert count > 0, 'Conversion latency needs sampled live blocks'
+        val['conversion'].append(dict(run_id=run['run_id'],host=run['host'],method=run['method'],
+            cap_gib=run['cap_gib'],ms_per_block=e.ms(median),p95_ms=e.ms(p95),p99_ms=e.ms(p99),n=count))
+
+    # Add latency tails for the operating-state samples.
     for host,states in val['grid'].items():
         for state,row in states.items():
             if state=='binary only':
@@ -204,6 +272,8 @@ def enrich(e, files):
         quantile_cont(mem_cache/2^30,.95),quantile_cont(mem_usage/2^30,.95),quantile_cont(cl_mem_rss/2^30,.95)
         FROM resources WHERE epoch(t)<1793264400 GROUP BY host ORDER BY host'''):
         cost['memory_summary'].append(dict(host=host,rss_gib=round(rss,1),working_set_gib=round(ws,1),cache_gib=round(cache,1),usage_gib=round(usage,1),cl_rss_gib=round(cl,1),components=components.get(host,[])))
+    cost['phase_stats'] = resource_phase_stats(q, dev['window']['t0'], dev['window']['t1'], e.FORK)
+    cost['timeseries'] = resource_timeseries(q, dev['window']['t0'], dev['window']['t1'])
     cost['binary_only_from'] = val['binary_only_from']
     cost['disk']['growth_definition'] = 'Peak datadir during build and replay minus the last datadir sample at or before the run start. Migration-input files are separate; the observed increase includes ongoing chain growth and database housekeeping.'
     for run in cost['disk']['runs']:
@@ -234,6 +304,11 @@ def enrich(e, files):
             builds.append(match[0][:8] if match else build)
         row['build_pre'],row['build_post']=builds
         row['build'] = builds[0] if builds[0]==builds[1] else ' → '.join(builds)
+
+    # Use observed slot counts, including partial hours, for missed-slot percentages.
+    hourly_slots = dict(q('SELECT epoch(hour), slots FROM h1_network_hourly'))
+    for row in net['hourly']:
+        row['slots'] = int(hourly_slots[row['t']])
 
     # A prolonged finality gap is >=3 epochs without a new finalized checkpoint.
     # Ordinary 1-epoch (6.4 minute) update spacing isn't counted as an incident.
@@ -287,7 +362,9 @@ def main():
     enrich(e,files)
     out.mkdir(parents=True,exist_ok=True)
     for name,data in files.items():
-        path=Path(e.dump(data,name,out))
+        # Compact whitespace keeps chart exports within the site's download budget.
+        path=out/name
+        path.write_text(json.dumps(data,sort_keys=True,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
         print(f'{name}: {path.stat().st_size:,} bytes')
     print('Checked: distinct mainnet window, complete connected execution chain, unique node/payload responses.')
 

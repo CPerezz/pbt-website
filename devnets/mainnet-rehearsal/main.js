@@ -17,14 +17,7 @@ const ctx = {
   nodes: dev.nodes, node: (host) => dev.nodes.find((n) => n.host === host),
 };
 
-const files = ['devnet', 'timeline', 'methods', 'validating', 'cost', 'fork', 'network'];
-document.getElementById('foot').append(
-  'Data: ',
-  ...files.flatMap((f, i) => [i ? ' · ' : '', h('a', { href: `${BASE}${f}.json` }, `${f}.json`)]),
-  ' — every number on this page links to the file it comes from; each file names the catalog views behind it.',
-);
-
-await Promise.all(['intro', 'timeline', 'methods', 'validating', 'cost', 'fork', 'network', 'setup', 'conclusions', 'provenance'].map(async (id) => {
+await Promise.all(['intro', 'timeline', 'methods', 'validating', 'cost', 'network', 'setup', 'provenance'].map(async (id) => {
   const sec = document.getElementById(id);
   try {
     const mod = await import(`./${id}.js`);

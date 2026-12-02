@@ -1,149 +1,126 @@
-// Hourly health of the network: participation, finality, who was missing, and the ledger of what broke.
+// Network availability, finality gaps and recorded node incidents.
 import {
-  COL, HOSTS, avatar, clientOf, color, date, day, dayTicks, dur, fmt, h, hover, num, pct, s, scale, secHead, strip, term, vline,
+  COL, HOSTS, avatar, clientNames, clientOf, color, date, day, dur, fmt, h, hover, num, pct, s, scale, secHead,
 } from './kit.js';
+import { tip } from '../../benchmarks/bench.js';
 
-const W = 1120, X0 = 150, X1 = 1110;
-const TOP = 24, RA = 110, GAP1 = 30, RB = 86, GAP2 = 22, RC = 13;
 const KIND = {
-  oom_kill: ['OOM kill', COL.red],
-  jvm_heap_oom: ['JVM heap OOM', COL.orange],
-  segv: ['SIGSEGV', COL.lilac],
-  replay_stall: ['replay stall', COL.amber],
-  shadow_stopped: ['shadow stopped', COL.muted],
-  crash_restart: ['unclean restart', COL.muted],
+  oom_kill: ['Process killed for memory use', COL.red],
+  jvm_heap_oom: ['Java heap exhausted', COL.orange],
+  segv: ['Segmentation fault', COL.lilac],
+  replay_stall: ['Replay stalled', COL.amber],
+  shadow_stopped: ['Shadow processing stopped', COL.muted],
+  crash_restart: ['Restart without a clean stop', COL.muted],
 };
 const cellColor = (v) => (v >= 0.9 ? COL.green : v >= 0.5 ? COL.amber : COL.red);
 
 export default async function (root, ctx) {
   const net = await ctx.data('network.json');
   const file = 'network.json';
-  const { hourly, totals, pause, ledger, fixes, valid_share: shares } = net;
-  const sw = (col, cls = '') => h('span', { class: `sw ${cls}`, style: `background:${col}` });
+  const { totals, ledger, fixes, valid_share: shares } = net;
+  const hourly = net.hourly.map((row) => ({
+    ...row, missed_share: row.slots > 0 && row.missed != null ? row.missed / row.slots : null,
+  }));
+  const n = (value, view = 'h1_network_hourly') => num(value, file, view);
+  const section = (title, description = []) => {
+    const article = h('article', { class: 'net-metric' },
+      h('h3', {}, title), description.length ? h('p', { class: 'reading' }, ...description) : null);
+    root.append(article);
+    return article;
+  };
 
-  root.append(h('style', {}, `
-    .net-ledger-day td { padding: 14px 8px 6px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line) }
-    .net-fixes { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 14px 0 0 }
-    .net-fix { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink2) }
-    .net-fix b { font-weight: 600 }
-    .net-repro { margin-top: 10px }
-    .net-repro summary { cursor: pointer; color: var(--green); font-size: 12.5px; list-style: none; display: inline-flex; gap: 8px; user-select: none; margin-bottom: 10px }
-    .net-repro summary::-webkit-details-marker { display: none }
-    .net-repro summary::before { content: '\u25b8'; transition: transform .15s }
-    .net-repro[open] summary::before { transform: rotate(90deg) }
-    .net-classes td:nth-child(2) { font-size: 11px }
-  `));
+  root.append(secHead('Network incidents', [
+    'Nodes crashed, ran out of memory and stalled during the rehearsal. ',
+    'The charts track node availability and missed slots. ',
+    'The table below groups recorded node incidents, followed by client updates.',
+  ]));
+  root.append(
+    h('p', { class: 'reading' },
+      'The early drop was largely Erigon: invalid blocks, database crashes and a stopped binary-tree builder. ',
+      'Recovery required new builds, restored node data and offline tree reconstruction.'),
+    h('p', { class: 'reading' },
+      'Nethermind and Besu also hit memory limits during catch-up. Updates improved memory budgeting and replay, ',
+      'while Geth’s profiler leak was fixed in ', '#78', '.'),
+    h('p', { class: 'reading' },
+      'After the 29 October fork, all three Geth nodes ran out of memory and hit restart problems; both Erigon nodes later stalled on a commitment error. ',
+      'Geth-1/3 recovered that day with ', '#79',
+      ', while Geth-2 needed replay fixes and returned the next day. Erigon recovered with build ',
+      h('code', {}, 'd3ce394b'), '; further Geth fixes followed on 30 October.'));
 
-  root.append(secHead('The network \u00b7 what broke',
-    ['Hourly ', term('participation'), ' is the share of attestations that landed in an epoch; the chain needs two thirds to finalize. ',
-      term('finality', 'Finality distance'), ' counts how many epochs behind the head the last finalized checkpoint sat \u2014 2 is normal. ',
-      term('missed', 'Missed slots'), ' are slots with no observed block. The rows below show how missed slots and finality tracked node availability.'],
-    h('span', { class: 'legend' },
-      h('span', {}, sw(COL.green), 'participation'), h('span', {}, sw(COL.ink2, 'thin'), 'nodes validating (right axis)'),
-      h('span', {}, sw(COL.ink2), 'finality distance'), h('span', {}, sw(COL.red), '> 2 epochs'),
-      h('span', {}, sw(COL.line), 'missed slots'),
-      h('span', {}, sw(COL.green), '\u2265 90 % VALID'), h('span', {}, sw(COL.amber), '50\u201390 %'), h('span', {}, sw(COL.red), '< 50 %'))));
-
-  const t0h = hourly[0].t, t1h = hourly[hourly.length - 1].t;
-  const xs = scale(t0h, t1h + 3600, X0, X1);
-  const hourW = (X1 - X0) / hourly.length;
-
-  const yA0 = TOP, yA1 = TOP + RA;
-  const yB0 = yA1 + GAP1, yB1 = yB0 + RB;
-  const yC0 = yB1 + GAP2, yC1 = yC0 + RC * HOSTS.length;
-  const TOTAL_H = yC1 + 28;
-
-  const scaleP = scale(0, 1, yA1, yA0);
-  const scaleV = scale(0, 9, yA1, yA0);
-  const lagMax = Math.max(6, Math.max(...hourly.map((r) => r.finality_lag)) + 1);
-  const missedMax = Math.max(20, Math.max(...hourly.map((r) => r.missed)) * 1.08);
-  const scaleLag = scale(0, lagMax, yB1, yB0);
-  const scaleMissed = scale(0, missedMax, yB1, yB0);
-
-  const svg = s('svg', { viewBox: `0 0 ${W} ${TOTAL_H}`, style: 'width:100%;display:block;overflow:visible' });
-
-  dayTicks(svg, xs, t0h, t1h, TOP - 6, yC1);
-  vline(svg, xs(ctx.XEN), TOP - 10, yC1, COL.amber, 'XEN load');
-  vline(svg, xs(ctx.FORK), TOP - 10, yC1, COL.red, 'fork');
-
-  // Annotate every prolonged gap; do not hide the earlier stall.
-  for (const incident of net.pauses) {
-    const px0 = xs(incident.from), px1 = xs(incident.to);
-    const label = `finality stall · ≈ ${Math.round(incident.duration_s / 60)} min`;
-    svg.append(s('rect', { 'data-finality-stall': incident.from, x: px0, y: TOP, width: Math.max(px1 - px0, 2), height: yC1 - TOP, fill: COL.red, opacity: 0.07, style: 'pointer-events:none' }),
-      s('text', { x: (px0 + px1) / 2, y: TOP - 18, 'text-anchor': 'middle', 'font-size': 9.5, fill: COL.red, text: label }));
-    svg.append(hover(s('rect', { x: px0 - 4, y: TOP - 20, width: Math.max(px1 - px0 + 8, 10), height: 24, fill: 'transparent', style: 'cursor:help' }),
-      `<b>${label}</b><br>${date(incident.from)} → ${date(incident.to)} UTC<br>Gap between new finalized checkpoints: ${dur(incident.duration_s)}<br>Lowest hourly validating count: ${incident.validating} / 9<br>${net.pause_definition}`));
+  const timeline = section('Network health through the rehearsal');
+  const panels = h('div', { class: 'net-panels' });
+  timeline.append(panels);
+  const t0 = hourly[0].t, t1 = hourly[hourly.length - 1].t + 3600;
+  const W = 560, H = 260, L = 56, R = 536, TOP = 42, B = 220;
+  const xs = scale(t0, t1, L, R), hourW = (R - L) / hourly.length;
+  function chart(title, description, key, max, format, col, bars = false) {
+    const ys = scale(0, max, B, TOP);
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${title}. ${description}` },
+      s('title', {}, title), s('desc', {}, description));
+    for (let i = 0; i <= 3; i++) {
+      const v = max * i / 3;
+      svg.append(s('line', { x1: L, x2: R, y1: ys(v), y2: ys(v), stroke: COL.line }),
+        s('text', { x: L - 8, y: ys(v) + 4, 'text-anchor': 'end', fill: COL.muted, text: format(v) }));
+    }
+    for (let t = (Math.floor(t0 / 86400) + 1) * 86400; t < t1; t += 86400) {
+      svg.append(s('line', { x1: xs(t), x2: xs(t), y1: TOP, y2: B, stroke: COL.line, 'stroke-dasharray': '2 5' }),
+        s('text', { x: xs(t), y: B + 24, 'text-anchor': 'middle', fill: COL.muted, text: `${new Date(t * 1000).getUTCDate()}` }));
+    }
+    svg.append(s('text', { x: L, y: B + 24, fill: COL.muted, text: 'Oct' }));
+    for (const gap of net.pauses) svg.append(s('rect', { x: xs(gap.from), y: TOP, width: Math.max(2, xs(gap.to) - xs(gap.from)), height: B - TOP, fill: COL.red, opacity: .12 }));
+    for (const [t, label, c] of [[ctx.XEN, 'XEN load', COL.amber], [ctx.FORK, 'Fork', COL.red]]) {
+      svg.append(s('line', { x1: xs(t), x2: xs(t), y1: TOP, y2: B, stroke: c, 'stroke-dasharray': '5 5' }),
+        s('text', { x: xs(t) - 4, y: TOP - 14, 'text-anchor': 'end', fill: c, text: label }));
+    }
+    let d = '', previous = null;
+    for (const row of hourly) {
+      const value = row[key];
+      if (value == null) { previous = null; continue; }
+      const x = xs(row.t), y = ys(value);
+      if (bars) svg.append(s('rect', { x, y, width: Math.max(.8, hourW - .3), height: B - y, fill: col }));
+      else {
+        const connected = previous != null && row.t - previous <= 3600;
+        d += connected ? ` H ${x} V ${y}` : ` M ${x} ${y}`;
+        d += ` H ${xs(row.t + 3600)}`;
+        previous = row.t;
+      }
+    }
+    if (!bars) svg.append(s('path', { d, fill: 'none', stroke: col, 'stroke-width': 1.7 }));
+    for (const row of hourly) svg.append(hover(s('rect', { x: xs(row.t), y: TOP, width: hourW, height: B - TOP, fill: 'transparent', style: 'cursor:help' }),
+      `<b>${date(row.t)} UTC</b><br>${title}: ${row[key] == null ? 'no observation' : format(row[key])}`));
+    panels.append(h('div', { class: 'net-panel' }, h('h4', {}, title), h('p', { class: 'net-caption' }, description), h('div', { class: 'scroll net-chart' }, h('div', {}, svg))));
   }
+  chart('Nodes validating', 'Hourly count out of nine nodes. Read the per-node response shares below for more detail.',
+    'validating', 9, (v) => String(Math.round(v)), COL.ink2);
+  chart('Missed slots', 'Percentage of recorded slots in each hour with no observed block. Across the rehearsal, ' + fmt.n(totals.missed / totals.slots * 100, 1) + '% of slots were missed.',
+    'missed_share', 1, (v) => `${fmt.n(v * 100, 1)}%`, COL.muted, true);
 
-  // Band A: participation (left axis, 0-100 %) and nodes validating (right axis, 0-9, grey steps).
-  svg.append(s('text', { x: 0, y: yA0 - 8, 'font-size': 10, fill: COL.muted, text: 'participation \u00b7 nodes validating' }));
-  svg.append(
-    s('text', { x: X0 - 8, y: yA0 + 3, 'text-anchor': 'end', 'font-size': 9, fill: COL.muted, text: '100 %' }),
-    s('text', { x: X0 - 8, y: yA1 + 3, 'text-anchor': 'end', 'font-size': 9, fill: COL.muted, text: '0 %' }),
-    s('text', { x: X1 + 8, y: yA0 + 3, 'font-size': 9, fill: COL.muted, text: '9' }),
-    s('text', { x: X1 + 8, y: yA1 + 3, 'font-size': 9, fill: COL.muted, text: '0' }));
-  const y23 = scaleP(2 / 3);
-  svg.append(s('line', { x1: X0, x2: X1, y1: y23, y2: y23, stroke: COL.line, 'stroke-dasharray': '2 4' }),
-    s('text', { x: X0 + 4, y: y23 - 3, 'font-size': 9, fill: COL.muted, text: '2/3' }));
-
-  let dp = '', connected = false;
-  for (const r of hourly) {
-    if (r.participation == null) { connected = false; continue; }
-    dp += (connected ? ' L ' : ' M ') + xs(r.t) + ' ' + scaleP(r.participation);
-    connected = true;
+  const availability = section('Block acceptance by node');
+  availability.classList.add('net-availability');
+  availability.append(h('p', { class: 'net-caption' },
+    'Hourly share of sampled blocks each node accepted on its first response. Green means at least 90%, amber 50–90% and red below 50%; blanks indicate missing observations.'));
+  const HW = 1120, HX0 = 150, HX1 = 1090, HT = 42, RH = 22, HB = HT + HOSTS.length * RH;
+  const hx = scale(t0, t1, HX0, HX1), hw = (HX1 - HX0) / hourly.length;
+  const heat = s('svg', { viewBox: `0 0 ${HW} ${HB + 36}`, role: 'img', 'aria-label': 'Hourly VALID response share for each of the nine nodes' });
+  for (const [t, label, col] of [[ctx.XEN, 'XEN load', COL.amber], [ctx.FORK, 'Fork', COL.red]]) {
+    heat.append(s('line', { x1: hx(t), x2: hx(t), y1: HT - 6, y2: HB, stroke: col, 'stroke-dasharray': '5 5' }),
+      s('text', { x: hx(t) - 5, y: HT - 14, 'text-anchor': 'end', fill: col, text: label }));
   }
-  svg.append(s('path', { d: dp, fill: 'none', stroke: COL.green, 'stroke-width': 1.5 }));
-
-  let dv = '';
-  hourly.forEach((r, i) => {
-    const x = xs(r.t), y = scaleV(r.validating);
-    dv += i === 0 ? `M ${x} ${y}` : ` H ${x} V ${y}`;
-  });
-  dv += ` H ${xs(t1h + 3600)}`;
-  svg.append(s('path', { d: dv, fill: 'none', stroke: COL.ink2, 'stroke-width': 1.2, opacity: 0.8 }));
-
-  for (const r of hourly) {
-    const x = xs(r.t), w = Math.max(hourW - 0.5, 1);
-    svg.append(hover(s('rect', { x, y: yA0, width: w, height: RA, fill: 'transparent', style: 'cursor:help' }),
-      `<b>${date(r.t)} UTC</b><br>participation ${pct(r.participation)} \u00b7 ${r.validating} / 9 validating`));
-  }
-
-  // Band B: finality distance (bars, red above 2) with missed slots per hour dim behind.
-  svg.append(s('text', { x: 0, y: yB0 - 8, 'font-size': 10, fill: COL.muted, text: 'finality distance (epochs) \u00b7 missed slots' }));
-  const y2ep = scaleLag(2);
-  svg.append(s('line', { x1: X0, x2: X1, y1: y2ep, y2: y2ep, stroke: COL.line, 'stroke-dasharray': '2 4' }),
-    s('text', { x: X0 + 4, y: y2ep - 3, 'font-size': 9, fill: COL.muted, text: '2 epochs' }));
-
-  for (const r of hourly) {
-    const x = xs(r.t), w = Math.max(hourW - 1, 1);
-    const my = scaleMissed(r.missed);
-    svg.append(s('rect', { x, y: my, width: w, height: yB1 - my, fill: COL.line, opacity: 0.55 }));
-    const ly = scaleLag(r.finality_lag), lw = Math.max(w * 0.55, 1), lx = x + (w - lw) / 2;
-    svg.append(s('rect', { x: lx, y: ly, width: lw, height: yB1 - ly, fill: r.finality_lag > 2 ? COL.red : COL.ink2 }));
-    svg.append(hover(s('rect', { x, y: yB0, width: w, height: RB, fill: 'transparent', style: 'cursor:help' }),
-      `<b>${date(r.t)} UTC</b><br>finality ${r.finality_lag} epoch${r.finality_lag === 1 ? '' : 's'} behind \u00b7 ${r.missed} missed slots`));
-  }
-
-  // Band C: VALID share per node per hour.
-  svg.append(s('text', { x: 0, y: yC0 - 8, 'font-size': 10, fill: COL.muted, text: 'VALID share per node' }));
+  for (let t = (Math.floor(t0 / 86400) + 1) * 86400; t < t1; t += 86400) heat.append(
+    s('text', { x: hx(t), y: HB + 24, 'text-anchor': 'middle', fill: COL.muted, text: `${new Date(t * 1000).getUTCDate()} Oct` }));
   HOSTS.forEach((host, i) => {
-    const y = yC0 + i * RC, col = color(host);
-    svg.append(s('text', { x: 0, y: y + RC - 3, 'font-size': 9.5, 'font-weight': 600, fill: col, text: host }));
+    const y = HT + i * RH;
+    heat.append(s('text', { x: 0, y: y + 16, fill: color(host), text: host }));
     for (const [t, v] of shares[host] ?? []) {
-      const x = xs(t), w = Math.max(hourW - 0.5, 1);
-      svg.append(hover(s('rect', { x, y: y + 1, width: w, height: RC - 2, fill: cellColor(v) }),
-        `<b>${host}</b> \u00b7 ${date(t)} UTC<br>VALID ${pct(v)} of the hour's blocks`));
+      if (v == null) continue;
+      heat.append(hover(s('rect', { x: hx(t), y: y + 1, width: Math.max(hw - .5, 1), height: RH - 2, fill: cellColor(v) }),
+        `<b>${host} · ${date(t)} UTC</b><br>First response VALID for ${pct(v)} of sampled blocks`));
     }
   });
+  availability.append(h('div', { class: 'scroll net-heatmap' }, h('div', {}, heat)));
 
-  root.append(h('div', { class: 'scroll' }, h('div', {}, svg)));
-  const rejected = net.rejected_payloads;
-  root.append(h('p', { class: 'reading' }, 'Early in the devnet, nodes also rejected ',
-    num(fmt.n(rejected.responses), file, 'execution_engine_new_payload'), ' payload responses across ',
-    num(String(rejected.heights), file, 'execution_engine_new_payload'), ' block heights for state-root errors. These are separate from the cross-client PBT-root samples, which showed no divergence.'));
-
-  // Failure classes: one row per kind, always visible, each matched to the nearest fix per host.
+  const failures = section('Node incidents and recovery');
+  // Group recorded signals without treating them as independent outages.
   const recRange = (list) => {
     const rec = list.map((e) => e.recovery_s).filter((v) => v != null);
     if (!rec.length) return '\u2014';
@@ -159,87 +136,64 @@ export default async function (root, ctx) {
     return { kind, nodes, byHost, events };
   }).filter(Boolean);
 
-  root.append(h('div', { class: 'lbl', style: 'margin:30px 0 10px' }, 'Failure classes'));
-  root.append(h('table', { class: 'ledger net-classes' },
-    h('thead', {}, h('tr', {}, h('th', {}, 'class'), h('th', {}, 'nodes'), h('th', {}, 'count'), h('th', {}, 'back to VALID'))),
+  const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[c]);
+  const incidentLink = (host, kind, events) => {
+    const sorted = [...events].sort((a, b) => a.t - b.t);
+    const days = new Map();
+    for (const event of sorted) {
+      const key = day(event.t);
+      if (!days.has(key)) days.set(key, []);
+      days.get(key).push(event);
+    }
+    const lines = [...days.values()].map((list) => {
+      const first = date(list[0].t), last = date(list.at(-1).t);
+      const when = first === last ? first : `${first}–${last.slice(6)}`;
+      return `${when} · ${list.length} record${list.length === 1 ? '' : 's'} · next VALID: ${recRange(list)}`;
+    });
+    const builds = [...new Set(sorted.map((e) => /\(([^)]+)\)$/.exec(e.note ?? '')?.[1]).filter((v) => v && v !== 'nan'))];
+    if (builds.length) lines.push(`Builds: ${builds.join(', ')}`);
+    const note = sorted.at(-1).note;
+    if (note && kind !== 'crash_restart') lines.push(`Latest note: ${note.length > 200 ? `${note.slice(0, 200)}…` : note}`);
+    const title = `${host} · ${KIND[kind][0]} (UTC)`;
+    const html = `<b>${escape(title)}</b><br>${lines.map(escape).join('<br>')}<br>Open network.json for full records.`;
+    const link = hover(h('a', {
+      class: 'net-incident-link', href: new URL(file, ctx.base).href,
+      target: '_blank', rel: 'noopener', style: `color:${color(host)}`,
+      'aria-label': `${title}. ${lines.join('. ')}. Open full records.`,
+    }, `${host} ×${events.length}`), html);
+    link.addEventListener('focus', () => {
+      const rect = link.getBoundingClientRect();
+      tip.show(html, { clientX: rect.left, clientY: rect.bottom });
+    });
+    link.addEventListener('blur', tip.hide);
+    link.addEventListener('keydown', (event) => { if (event.key === 'Escape') tip.hide(); });
+    return link;
+  };
+
+  failures.append(h('table', { class: 'ledger net-classes' },
+    h('thead', {}, h('tr', {}, h('th', {}, 'Recorded event'), h('th', {}, 'Nodes · event counts'), h('th', {}, 'Total records'), h('th', {}, 'Time to next VALID'))),
     h('tbody', {}, ...classRows.map(({ kind, nodes, byHost, events }) => {
       const [kLabel, kCol] = KIND[kind];
       return h('tr', {},
         h('td', {}, h('span', { class: 'dot', style: `background:${kCol}` }), ' ', kLabel),
-        h('td', {}, nodes.map((host, i) => [i ? ', ' : '', h('span', { style: `color:${color(host)}` }, host), ` \u00d7${byHost.get(host).length}`])),
+        h('td', {}, nodes.map((host, i) => [i ? ', ' : '', incidentLink(host, kind, byHost.get(host))])),
         h('td', {}, String(events.length)),
         h('td', {}, recRange(events)));
     }))));
 
-  // Full ledger, collapsible: grouped by day, consecutive same-kind events per node-day collapsed into one row.
-  const buildLabel = (note) => { const m = /\(([^)]+)\)$/.exec(note); return m && m[1] !== 'nan' ? m[1] : null; };
-  const DROP_NOTE = new Set(['oom_kill', 'jvm_heap_oom']);
-  const byDay = new Map();
-  for (const e of ledger) {
-    const k = day(e.t);
-    if (!byDay.has(k)) byDay.set(k, []);
-    byDay.get(k).push(e);
-  }
-  const rows = [];
-  for (const dKey of [...byDay.keys()].sort()) {
-    const events = byDay.get(dKey).sort((a, b) => a.t - b.t);
-    const groups = new Map();
-    for (const e of events) {
-      const key = `${e.host}|${e.kind}`;
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(e);
-    }
-    const grouped = [...groups.values()].sort((a, b) => a[0].t - b[0].t);
-    rows.push({ heading: dKey }, ...grouped.map((list) => ({ list })));
-  }
-
-  const tbody = h('tbody');
-  let rowCount = 0;
-  for (const row of rows) {
-    if (row.heading) { tbody.append(h('tr', { class: 'net-ledger-day' }, h('td', { colspan: 5 }, row.heading))); continue; }
-    rowCount++;
-    const { list } = row, first = list[0], n = list.length;
-    const [kLabel, kCol] = KIND[first.kind] ?? [first.kind, COL.muted];
-    const recText = recRange(list);
-    const when = n > 1 ? `${date(first.t)} \u2192 ${date(list[n - 1].t).slice(6)}` : date(first.t);
-    let note;
-    if (first.kind === 'crash_restart') {
-      const build = buildLabel(list[n - 1].note);
-      note = `${n} crash-loop restart${n === 1 ? '' : 's'}${build ? ` \u00b7 ${build}` : ''}`;
-    } else if (DROP_NOTE.has(first.kind)) {
-      note = n > 1 ? `${n} ${kLabel}s \u00b7 back to VALID in ${recText} each` : '';
-    } else {
-      note = n > 1 ? `${n} ${kLabel} events \u00b7 ${list[n - 1].note}` : first.note;
-    }
-    tbody.append(h('tr', {},
-      h('td', {}, h('span', { class: 'dot', style: `background:${kCol}` }), ' ', kLabel),
-      h('td', {}, avatar(clientOf(first.host), 14), ' ', h('b', { style: `color:${color(first.host)}` }, first.host)),
-      h('td', {}, when),
-      h('td', {}, recText),
-      h('td', { style: 'font-size:11px;color:var(--ink2)' }, note)));
-  }
-  root.append(h('details', { class: 'net-repro' },
-    h('summary', {}, `Every event, by day \u00b7 ${rowCount} rows`),
-    h('table', { class: 'ledger' },
-      h('thead', {}, h('tr', {}, h('th', {}, 'kind'), h('th', {}, 'node'), h('th', {}, 'when'), h('th', {}, 'back to VALID'), h('th', {}, 'note'))),
-      tbody)));
-
-  root.append(h('div', { class: 'lbl', style: 'margin:20px 0 0' }, 'Client updates and recovery builds'));
-  root.append(h('div', { class: 'net-fixes' }, ...fixes.map((f) => h('div', { class: 'net-fix' },
+  const updates = section('Client updates during the rehearsal', [
+    'Operators restarted nodes and deployed client updates during recovery. The entries below record those builds and their deployment times in UTC.',
+  ]);
+  updates.append(h('div', { class: 'net-fixes' }, ...fixes.map((f) => h('div', { class: 'net-fix' },
     h('span', {}, date(f.t)), '\u00b7', avatar(clientOf(f.host), 13), h('b', { style: `color:${color(f.host)}` }, f.host), '\u00b7',
-    f.url ? h('a', { class: 'chip', href: f.url, target: '_blank', rel: 'noopener' }, f.label) : h('span', {}, f.label)))));
+    f.url && clientOf(f.host) !== 'geth' ? h('a', { class: 'chip', href: f.url, target: '_blank', rel: 'noopener' }, clientNames(f.label)) : h('span', {}, clientNames(f.label))))));
 
-  root.append(strip([
-    { label: 'slots missed', value: num(`${fmt.n(totals.missed)} / ${fmt.n(totals.slots)}`, file, 'h1_network_hourly'), note: `${pct(totals.missed / totals.slots)} of all slots` },
-    { label: 'hours with a node down', value: num(pct(totals.missed_share_node_down), file, 'h2_node_hourly'), note: `of missed slots \u00b7 r = ${totals.corr}` },
-    { label: 'missed, all nine up', value: num(String(totals.missed_all_up), file, 'h1_network_hourly'), note: 'slots, not a node-down hour' },
-    { label: 'reorgs seen by ≥ 5 sentries', value: num(String(totals.network_reorgs), file, 'h4_finality_network'), note: `${fmt.n(totals.sentry_reorgs)} sentry-only events` },
-    { label: 'prolonged finality stalls', value: num(String(net.pauses.length), file, 'network_events'), note: net.pauses.map((p) => `≈ ${Math.round(p.duration_s / 60)} min`).join(' · ') },
-  ]));
+  const rejected = net.rejected_payloads;
+  failures.append(h('p', { class: 'reading' },
+    'Early in the rehearsal, nodes also returned ', n(fmt.n(rejected.responses), 'execution_engine_new_payload'),
+    ' rejected payload responses across ', n(String(rejected.heights), 'execution_engine_new_payload'),
+    ' block heights because of state-root validation errors. These are separate from the sampled PBT-root comparisons reported above.'));
 
-  root.append(h('p', { class: 'reading' }, h('b', {}, 'Reading. '),
-    num(`${pct(totals.missed_share_node_down)} of missed slots`, file, 'h4_finality_network'), ' fell in hours with reduced node availability. The longest finality stall was on fork day, when the lowest hourly validating count was ',
-    num(`${pause.validating} / 9`, file, 'h4_finality_network'), '. Recovery included operator restarts and client updates.'),
-    h('details', { class: 'report-details' }, h('summary', {}, 'How network incidents are counted'),
-      h('p', {}, net.pause_definition, ' Participation is the median reported by the monitor; gaps are unobserved hours. VALID share uses first engine responses for selected payloads and is an hourly availability indicator. Recovery time is the next observed VALID response, not proof of sustained recovery.')));
 }

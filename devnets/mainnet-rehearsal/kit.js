@@ -8,7 +8,8 @@ export const data = (file) => getJSON(BASE + file);
 export const HOSTS = ['geth-1', 'geth-2', 'geth-3', 'nethermind-1', 'nethermind-2', 'besu-1', 'besu-2', 'erigon-1', 'erigon-2'];
 export const clientOf = (host) => host.split('-')[0];
 export const color = (host) => CLIENT[clientOf(host)];
-export const NAME = { geth: 'geth', nethermind: 'Nethermind', besu: 'Besu', erigon: 'erigon' };
+export const NAME = { geth: 'Geth', nethermind: 'Nethermind', besu: 'Besu', erigon: 'Erigon' };
+export const clientNames = (text) => text.replace(/\b(geth|nethermind|besu|erigon)\b(?![-/])/gi, (name) => NAME[name.toLowerCase()]);
 export const STATE_COLOR = { 'one tree': COL.muted, migrating: COL.blue, replaying: COL.lilac, 'two trees': COL.ink2, 'two trees + load': COL.amber, 'binary only': COL.green };
 
 // A published number: links to the JSON file it comes from; hover names the file and the catalog view behind it.
@@ -23,18 +24,18 @@ export const TERMS = {
   bal: 'Block-level access list: the keys a block touched. The replay re-applies blocks from their access lists instead of re-executing them.',
   replay: 'Catching the binary tree up to the chain head from the blocks\u2019 access lists: a week of blocks (52–58 k) after a snapshot import, the few hundred blocks produced during a self-conversion.',
   check1: 'Check 1: the binary tree\u2019s root equals the root the snapshot header commits to.',
-  check2: 'Check 2: the old MPT root is re-derived from the new tree\u2019s leaves and must match the block header, proving the tree holds exactly the committed state (40–50 min on geth).',
+  check2: 'Check 2: the old MPT root is re-derived from the new tree\u2019s leaves and must match the block header, proving the tree holds exactly the committed state (40–50 min on Geth).',
   self: 'Self-conversion: the node scans its own flat state at a block P of its choosing and builds the binary tree from it, with the preimage file as the only input. No snapshot, no anchor.',
   import: 'Snapshot import: the node consumes a 163 GB snapshot + preimages package produced elsewhere, verifies it against block N\u2019s header, then replays every block since N.',
   twotrees: 'Between its migration and the fork a node maintains both trees on every block: the MPT the chain still commits to, and the binary tree it will switch to.',
-  dual: 'erigon\u2019s own design: a binary commitment kept next to its hexary one from 10-25, no snapshot or conversion step.',
+  dual: 'Erigon\u2019s own design: a binary commitment kept next to its hexary one from 10-25, no snapshot or conversion step.',
   fork: 'binaryTrieTime, 2026-10-29 09:00 UTC: from block 24,551,102 the header\u2019s state root is the binary tree\u2019s. Every node must compute the same root or reject the block.',
   window: 'The 19 minutes between the fork block and its finalization, during which a reorg could still cross back; both trees are kept until it closes.',
   disposal: 'Deleting the MPT once the fork is final: a tree\u2019s worth of disk (and memory) comes back.',
   participation: 'Share of the validators\u2019 attestations that arrived in an epoch; finality needs two thirds.',
   finality: 'Finality distance: how many epochs behind the head the last finalized checkpoint is; 2 is normal, more means finality is lagging or paused.',
   missed: 'Slots in which no block was produced. On a nine-validator devnet, one node down costs roughly one slot in nine.',
-  xen: 'The storage-heavy load phase from 10-26: spamoor filled every other block to ~193 Mgas with ~2,000 storage writes and 222 contract creations each.',
+  xen: 'The storage-heavy load phase from 10-26: spamoor filled every other block to ~193 Mgas with ~2,000 storage writes and 222 code changes each.',
   synthetic: 'The 50,400 blocks produced before the devnet opened (5,534 storage writes each) that every snapshot import had to replay to reach the head.',
   fullblock: 'The state grid and hourly charts use blocks with at least 50 Mgas; the fork’s before/after comparison uses blocks above 150 Mgas. Only VALID first engine responses are timed.',
   mgasfrac: 'Median engine_newPayload time divided by the block\u2019s gas in MGas: processing cost per unit of work, comparable across load levels.',
@@ -68,7 +69,7 @@ export function dayControls(clock, t0) {
 // Stats strip: [{ label, value: node|string, note? }] → a row of small panels.
 export const strip = (items) => h('div', { class: 'strip' },
   ...items.map(({ label, value, note }) => h('div', { class: 'stat' },
-    h('span', { class: 'lbl' }, label), h('div', { class: 'big' }, value), note ? h('span', { class: 'note' }, ...[].concat(note)) : null)));
+    h('span', { class: 'lbl', style: /\b(Geth|Nethermind|Besu|Erigon)\b/.test(label) ? 'text-transform:none' : null }, label), h('div', { class: 'big' }, value), note ? h('span', { class: 'note' }, ...[].concat(note)) : null)));
 
 // SVG helpers shared by the lane charts.
 export const hatch = (id, col) => s('pattern', { id, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },

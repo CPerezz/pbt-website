@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Publish gate for uploads/devnets and devnets/ (everything here goes live on GitHub Pages): no local paths, no name of
-the private dataset repo, every JSON file the pages reference exists and parses with the contract's top-level keys, and —
+"""Publish gate for uploads/devnets and devnets/ (everything here goes live on GitHub Pages): no local paths,
+every JSON file the pages reference exists and parses with the contract's top-level keys, and —
 when the catalog's export script is reachable — a fresh export is byte-identical. Run before pushing:
 python3 uploads/devnets/check.py"""
 import argparse, filecmp, importlib.util, json, os, re, subprocess, sys, tempfile
@@ -16,7 +16,7 @@ parser.add_argument('--require-reexport', action='store_true', help='Fail if the
 args = parser.parse_args()
 can_export = SOURCE.is_dir() and all(importlib.util.find_spec(p) for p in ('duckdb', 'pyarrow'))
 LEAK = re.compile(r"(?<![\w<>.!-])/(mnt|opt|home|etc|usr|var|srv|root|Users|tmp)/")
-PRIVATE = re.compile("pbt-devnet-1-" + "data", re.I)  # the dataset repo's name must not appear on the site
+# The dataset repository is public and is linked from the report's sources.
 KEYS = {
     "devnet.json": {"window", "fork", "nodes", "roots", "load", "hosts", "eip7870", "state"},
     "timeline.json": {"t0", "t1", "fork_t", "xen_t", "lanes"},
@@ -36,7 +36,7 @@ for base in (HERE, PAGE):
             if f.endswith((".png", ".jpg", ".webp")):
                 continue
             txt = open(p, errors="ignore").read()
-            for rx, what in ((LEAK, "local path"), (PRIVATE, "private repo name")):
+            for rx, what in ((LEAK, "local path"),):
                 m = rx.search(txt)
                 if m:
                     fail.append(f"{what} {m.group(0)!r} in {os.path.relpath(p, base)}")

@@ -1,5 +1,5 @@
 // A visual TL;DR. Detailed measurements stay in the sections linked below.
-import { CLIENT, COL, HOSTS, NAME, REDUCED, avatar, dur, fmt, h, hover, num } from './kit.js';
+import { CLIENT, COL, HOSTS, NAME, avatar, dur, fmt, h, hover, num } from './kit.js';
 
 export default async function (root, ctx) {
   const { dev } = ctx;
@@ -45,8 +45,8 @@ export default async function (root, ctx) {
     value(n(`${accepted} / ${dev.nodes.length}`, 'fork', 'n1_fork'), h('span', { class: 'result-unit' }, 'nodes')),
     nodes,
     h('p', {}, 'The transition finalized in ', n(`${dev.fork.window_close_min} minutes`, 'devnet', 'network_events'),
-      '. Cross-client PBT-root samples showed ', n(String(dev.roots.divergences), 'devnet', 'roots'), ' divergences.'),
-    h('a', { class: 'result-more', href: '#fork' }, 'See the fork and root checks'));
+      '.'),
+    h('a', { class: 'result-more', href: '#timeline' }, 'See the rehearsal overview'));
 
   const storageRows = diskClients.filter(({ run }) => run).map(({ client, run }) => {
     const label = h('span', { class: 'result-client' }, avatar(client, 18), NAME[client]);
@@ -67,11 +67,6 @@ export default async function (root, ctx) {
     h('a', { class: 'result-more', href: '#cost' }, 'Explore resource use'));
 
   const live = methods.live_operation;
-  const loads = live.runs.map((run) => run.network_mgas_s / live.mainnet_reference_mgas_s);
-  const loadRange = (values) => {
-    const low = fmt.n(Math.min(...values), 1), high = fmt.n(Math.max(...values), 1);
-    return `${low === high ? low : `${low}–${high}`}×`;
-  };
   const maxLiveRate = Math.max(...live.runs.map((run) => run.processing_mgas_s));
   const clientRates = clients.filter((client) => live.runs.some((run) => run.run_id.startsWith(`${client}-`))).map((client) => {
     const runs = live.runs.filter((run) => run.run_id.startsWith(`${client}-`));
@@ -87,26 +82,19 @@ export default async function (root, ctx) {
     `${NAME[client]} · processing throughput across completed migration runs<br>${runs.map((run) => `${run.run_id}: ${fmt.n(run.processing_mgas_s, 1)} Mgas/s`).join('<br>')}<br>Solid: minimum; faded extension: up to maximum.<br>${live.processing_definition}`);
   });
   const liveOperation = panel('result-live', 'Live block processing continued under load',
-    value(n(loadRange(loads), 'methods', 'workload_devnet · workload_mainnet'), h('span', { class: 'result-unit' }, 'sampled mainnet gas rate · network load')),
+    value(n(`${fmt.n(dev.load.gas.migration_mean_used / 1e6, 1)}M`, 'devnet', 'workload_devnet · a1_runs'), h('span', { class: 'result-unit' }, 'average gas per block during migration')),
     h('div', { class: 'result-chart-label' }, 'Client processing · Mgas/s of engine time · range across runs'),
     h('div', { class: 'result-bars' }, ...clientRates),
     h('p', {}, 'The chain kept producing blocks while nodes built the new tree and processed live blocks. Live validation was observed during both build and catch-up in all ',
       n(String(live.runs.length), 'methods', 'blocks_node · a1_runs'), ' completed migration runs.'),
     h('a', { class: 'result-more', href: '#validating' }, 'See live processing during migration'));
 
-  const links = [
-    ['timeline', 'Overview'], ['methods', 'Migration methods'], ['validating', 'Block processing'], ['cost', 'Resources'],
-    ['fork', 'Fork'], ['network', 'Network'], ['setup', 'Setup'], ['conclusions', 'Before mainnet'], ['provenance', 'Sources'],
-  ];
-  const nav = h('nav', { class: 'report-nav', 'aria-label': 'On this page' }, ...links.map(([id, title]) =>
-    h('a', { href: `#${id}`, onclick: (event) => {
-      event.preventDefault(); document.getElementById(id).scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' });
-    } }, title)));
   root.append(h('h1', { class: 'h1' }, 'Mainnet rehearsal ', h('span', { class: 'glow' }, 'results.')),
     h('p', { class: 'lead' }, 'This devnet rehearsed Ethereum’s move from the Merkle-Patricia trie to a binary state tree, following ',
       h('a', { href: 'https://eips.ethereum.org/EIPS/eip-8347', target: '_blank', rel: 'noopener' }, 'EIP-8347'),
       '. The goal was to test whether clients could build the new tree alongside live block processing, catch up to the chain head, and switch to the new state commitment together at a scheduled fork.'),
     h('p', { class: 'lead' }, n(`${dev.nodes.length} nodes`, 'devnet', 'hosts'),
-      ' running geth, Nethermind, Besu and erigon used mainnet state expanded for the rehearsal, under synthetic transaction load. The devnet covered snapshot imports, self-conversion and erigon’s dual-commitment approach. It measured migration time, resource use, block-processing performance and recovery behavior to identify what still needs work before mainnet.'),
-    h('div', { class: 'results-summary', 'aria-label': 'Key results' }, migration, transition, resources, liveOperation), nav);
+      ' running Geth, Nethermind, Besu and Erigon used mainnet state expanded for the rehearsal. Following the Glamsterdam configuration, the devnet used a 200M gas block limit and a 100M gas target. The workload was designed to be more IO-intensive than typical mainnet traffic: a heavy replay window, followed by normal mainnet-like traffic, then a XEN stress scenario. The rehearsal tested snapshot imports, self-conversion and Erigon’s dual-commitment approach, measuring migration time, resource use and live block processing.'),
+    h('p', { class: 'reading' }, 'Thanks to ethPandaOps and the client teams who ran, fixed and measured this devnet.'),
+    h('div', { class: 'results-summary', 'aria-label': 'Key results' }, transition, migration, liveOperation, resources));
 }

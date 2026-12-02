@@ -1,25 +1,31 @@
-import { date, fmt, h, num, pct, secHead } from './kit.js';
+import { h, secHead } from './kit.js';
+
+// Pin the original deployment sources so later devnet changes cannot alter these references.
+const CONFIG = 'https://github.com/ethpandaops/glamsterdam-devnets';
+const CONFIG_REV = 'ffa525d66772c9e80dfa44b664a7d29da9d828b3';
+const sourceLink = (href, label) => h('a', { href, target: '_blank', rel: 'noopener' }, label);
 
 export default async function (root, ctx) {
   const files = ['devnet.json', 'timeline.json', 'methods.json', 'validating.json', 'cost.json', 'fork.json', 'network.json'];
   const data = await Promise.all(files.map((file) => ctx.data(file)));
-  const observation = ctx.dev.observations, window = ctx.dev.load.mainnet_window;
-  root.append(secHead('Sources and methods', 'Client logs, Prometheus metrics, beacon sentries and a polling monitor supply the observations. The linked exports contain the values used by every chart.'),
+  root.append(secHead('Sources and methods', 'The results come from one nine-node rehearsal, observed from 22–30 October 2026. The plots use recorded client activity, with estimates and modelled results identified below.'),
+    h('ul', { class: 'reading provenance-process' },
+      h('li', {}, 'Client logs, Prometheus metrics, beacon and execution-engine events, RPC samples and migration-monitor readings are archived in ',
+        sourceLink('https://github.com/CPerezz/pbt-devnet-1-data', 'pbt-devnet-1-data'),
+        ', together with the scripts and queries used to collect them.'),
+      h('li', {}, 'The ', sourceLink('https://github.com/CPerezz/pbt-devnet-1-data', 'pbt-devnet-1-data'),
+        ' analysis scripts turn these records into migration phases, replay progress and resource measurements. SQL queries calculate the durations, averages and percentiles shown above.'),
+      h('li', {}, 'The website’s ',
+        sourceLink('https://github.com/CPerezz/pbt-website/blob/main/scripts/export_mainnet_rehearsal.py', 'export script'),
+        ' reads those analysis tables and writes the seven JSON files below. These files contain the values loaded by the browser to draw the plots.')),
     h('div', { class: 'row', style: 'gap:8px;margin:18px 0' }, ...files.map((file, i) =>
       h('a', { class: 'chip', href: ctx.base + file, target: '_blank', rel: 'noopener', title: data[i]._views.join(', ') }, file))),
-    h('p', { class: 'reading' }, 'This is one nine-node rehearsal, observed from October 22–30, 2026. Run timings and resource use are measured; ≈ marks an inferred endpoint, and the optional snapshot-age chart is a model.'),
-    h('details', { class: 'report-details' }, h('summary', {}, 'Measurement coverage and calculation details'),
-      h('ul', {},
-        h('li', {}, 'The monitor had ', num(String(observation.watch_gaps), 'devnet.json', 'watch_samples'), ' gaps longer than five minutes, totaling ',
-          num(`${fmt.n(observation.watch_gap_h, 1)} hours`, 'devnet.json', 'watch_samples'), '. Cross-client roots and geth/Nethermind replay cursors come from this monitor.'),
-        h('li', {}, 'Root counts distinguish sampling occasions from distinct block heights. They describe observed agreement; the fork result comes from each client accepting the transition.'),
-        h('li', {}, 'Per-block workload follows one connected chain of accepted payloads. Latency uses the first response for each node and selected payload; the state grid uses VALID blocks ≥50 Mgas, and the fork comparison uses >150 Mgas.'),
-        h('li', {}, 'The mainnet reference is one distinct ', num(fmt.n(window.last_block - window.first_block + 1), 'devnet.json', 'workload_mainnet'),
-          '-block window, ', num(`${date(window.t0)} → ${date(window.t1)} UTC`, 'devnet.json', 'workload_mainnet'), '. Devnet storage-write and code-change figures come from stratified block-access-list samples.'),
-        h('li', {}, 'State-grid memory is RSS p95 and excludes ±10 minutes around OOM events. Execution containers, consensus clients and host caches have separate accounting; the memory detail table shows them separately.'),
-        h('li', {}, 'Execution-metric coverage of the full collection window: ', Object.entries(observation.execution_coverage).map(([host, share], i) => [i ? ' · ' : '', host, ' ', num(pct(share), 'devnet.json', 'validation')])),
-        h('li', {}, 'RPC and host snapshots end October 27. Post-fork block measurements come from sentries; erigon’s initial tree preparation was not instrumented.'),
-        h('li', {}, 'Account, storage-slot and code totals are rounded estimates. Build histories and verification capabilities come from client logs; linked PRs identify recorded updates rather than proving which update resolved every incident.'))),
-    h('p', { class: 'reading' }, 'Adapted from ', h('a', { href: 'https://github.com/CPerezz/pbt-website/pull/8' }, 'PR #8'),
-      '. The run identifier is pbt-devnet-1. These exports include the reviewed chain selection, mainnet window and network incidents.'));
+    h('p', { class: 'reading' },
+      'The original ethPandaOps configuration records the ',
+      sourceLink(`${CONFIG}/tree/${CONFIG_REV}/ansible/inventories/pbt-1`, 'deployment and client settings'), ', ',
+      sourceLink(`${CONFIG}/tree/${CONFIG_REV}/network-configs/pbt-1/metadata`, 'network and genesis settings'), ' and ',
+      sourceLink(`${CONFIG}/blob/${CONFIG_REV}/kubernetes-archive/pbt-1/spamoor/values.yaml`, 'Spamoor load generator'),
+      '. Links are pinned to the rehearsal revision. The 27 October ',
+      sourceLink('https://github.com/CPerezz/pbt-devnet-1-data/tree/main/data/raw/hosts', 'host snapshots'),
+      ' and client logs record deployed builds and updates; linked fixes do not establish the cause of each recovery.'));
 }
