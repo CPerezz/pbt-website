@@ -1,5 +1,5 @@
 // Shared page visuals: design-note stem on Home and import comparison on the testing overview.
-import { CLIENT, fmt, getJSON, h, onVisible, reveal, scale, avatar } from './benchmarks/bench.js';
+import { CLIENT, fmt, getJSON, h, onVisible, reveal, scale, avatar } from './assets/shared/ui.js';
 
 // "Design notes" card: the 256 sub-indices of an account header stem; mint = storage slots 0–63.
 const stem = document.getElementById('stem-mini');

@@ -1,4 +1,4 @@
-import { Clock, h, reveal } from '../../benchmarks/bench.js';
+import { h, reveal } from '../../assets/shared/ui.js';
 import { BASE, data } from './kit.js';
 
 const dev = await data('devnet.json').catch((error) => {
@@ -9,10 +9,8 @@ const dev = await data('devnet.json').catch((error) => {
 });
 
 // Shared context for every section: export default async function (root, ctx).
-// Manual memory-chart time selection; overview and network plots are static.
-const clock = new Clock(dev.window.t1 - dev.window.t0, 12000);
 const ctx = {
-  dev, data, base: BASE, clock,
+  dev, data, base: BASE,
   T0: dev.window.t0, T1: dev.window.t1, FORK: dev.fork.t, XEN: dev.xen_t,
   nodes: dev.nodes, node: (host) => dev.nodes.find((n) => n.host === host),
 };

@@ -2,7 +2,7 @@
 import {
   COL, HOSTS, avatar, clientNames, clientOf, color, date, day, dur, fmt, h, hover, num, pct, s, scale, secHead,
 } from './kit.js';
-import { tip } from '../../benchmarks/bench.js';
+import { tip } from '../../assets/shared/ui.js';
 
 const KIND = {
   oom_kill: ['Process killed for memory use', COL.red],

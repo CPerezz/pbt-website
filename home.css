@@ -1,4 +1,4 @@
-/* Home-specific typography and layout; shared benchmark styles stay unchanged. */
+/* Home-specific typography and layout; builds on assets/shared/base.css. */
 html { scroll-behavior: smooth; scroll-padding-top: 100px }
 body { font-size: 16px }
 .hero { position: relative; padding-top: 76px !important; padding-bottom: 56px !important }

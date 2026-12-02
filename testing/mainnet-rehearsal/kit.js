@@ -1,6 +1,6 @@
-// Devnet page kit: bench.js plus what a nine-day, nine-node devnet needs (data base, provenance, glossary, day clock, lanes).
-import { CLIENT, COL, GLOSSARY, REDUCED, avatar, fmt, getJSON, h, hover, s } from '../../benchmarks/bench.js';
-export { CLIENT, COL, REDUCED, avatar, countUp, fmt, h, hover, onVisible, s, scale, secHead, scramble } from '../../benchmarks/bench.js';
+// Devnet page kit: shared UI utilities plus what a nine-day, nine-node devnet needs (data base, provenance, glossary, lanes).
+import { CLIENT, COL, avatar, fmt, getJSON, h, hover, s } from '../../assets/shared/ui.js';
+export { CLIENT, COL, avatar, fmt, h, hover, s, scale } from '../../assets/shared/ui.js';
 
 export const BASE = new URL('../../uploads/testing/mainnet-rehearsal/', import.meta.url).href;
 export const data = (file) => getJSON(BASE + file);
@@ -10,16 +10,15 @@ export const clientOf = (host) => host.split('-')[0];
 export const color = (host) => CLIENT[clientOf(host)];
 export const NAME = { geth: 'Geth', nethermind: 'Nethermind', besu: 'Besu', erigon: 'Erigon' };
 export const clientNames = (text) => text.replace(/\b(geth|nethermind|besu|erigon)\b(?![-/])/gi, (name) => NAME[name.toLowerCase()]);
-export const STATE_COLOR = { 'one tree': COL.muted, migrating: COL.blue, replaying: COL.lilac, 'two trees': COL.ink2, 'two trees + load': COL.amber, 'binary only': COL.green };
 
 // A published number: links to the JSON file it comes from; hover names the file and the catalog view behind it.
 export const num = (text, file, view, attrs = {}) =>
   hover(h('a', { class: 'num', href: BASE + file, target: '_blank', rel: 'noopener', ...attrs }, text),
     `<span class="lbl">source</span><br><b>${file}</b>${view ? `<br><span class="muted">${view}</span>` : ''} ↗`);
 
-// Glossary: the benchmarks terms plus the devnet's. term(key, text?) → dotted-underline span, hover defines it.
+// Glossary for the rehearsal report. term(key, text?) → dotted-underline span, hover defines it.
 export const TERMS = {
-  ...GLOSSARY,
+  preimages: 'The raw account addresses and storage-slot keys needed to re-derive the MPT’s hashed paths into PBT keys, since Keccak can’t be inverted.',
   anchor: 'The finalized block N whose state the snapshot was taken from. A snapshot import rebuilds the tree at N, then replays every block since N.',
   bal: 'Block-level access list: the keys a block touched. The replay re-applies blocks from their access lists instead of re-executing them.',
   replay: 'Catching the binary tree up to the chain head from the blocks\u2019 access lists: a week of blocks (52–58 k) after a snapshot import, the few hundred blocks produced during a self-conversion.',
@@ -39,7 +38,7 @@ export const TERMS = {
   synthetic: 'The 50,400 blocks produced before the devnet opened (5,534 storage writes each) that every snapshot import had to replay to reach the head.',
   fullblock: 'The state grid and hourly charts use blocks with at least 50 Mgas; the fork’s before/after comparison uses blocks above 150 Mgas. Only VALID first engine responses are timed.',
   mgasfrac: 'Median engine_newPayload time divided by the block\u2019s gas in MGas: processing cost per unit of work, comparable across load levels.',
-  anon: GLOSSARY.anon,
+  anon: 'A process’s own resident memory, as counted by the cgroup — separate from the reclaimable page cache.',
   cap: 'The execution container\u2019s memory limit (cgroup): 16 GiB on five nodes, 32 GiB on four; the kernel kills the process when it is exceeded (OOM kill).',
   eip7870: 'EIP-7870 recommends 32 GB RAM and 4 TB NVMe for a full node, 64 GB RAM for an attester. These are whole-machine budgets for the execution and consensus clients together.',
 };
@@ -55,21 +54,10 @@ export const dur = (sec) => {
   return hh ? `${hh}h${String(mm).padStart(2, '0')}m` : mm ? `${mm}m ${String(ss).padStart(2, '0')}s` : `${ss} s`;
 };
 
-// Manual time selection for the memory chart; the overview is static.
-export function dayControls(clock, t0) {
-  const range = h('input', {
-    type: 'range', min: 0, max: Math.ceil(clock.duration / 600) * 600, step: 600, value: 0, 'aria-label': 'Day and hour of the devnet',
-    oninput: (e) => { const v = +e.target.value; clock.pause(); clock.seek(v); },
-  });
-  const t = h('span', { class: 't' });
-  clock.on((v) => { range.value = v; t.textContent = date(t0 + v); });
-  return h('div', { class: 'clock' }, t, range, h('span', { class: 'lbl' }, 'Inspect a time · UTC'));
-}
-
-// Stats strip: [{ label, value: node|string, note? }] → a row of small panels.
-export const strip = (items) => h('div', { class: 'strip' },
-  ...items.map(({ label, value, note }) => h('div', { class: 'stat' },
-    h('span', { class: 'lbl', style: /\b(Geth|Nethermind|Besu|Erigon)\b/.test(label) ? 'text-transform:none' : null }, label), h('div', { class: 'big' }, value), note ? h('span', { class: 'note' }, ...[].concat(note)) : null)));
+// Section title and explanation, with an optional legend.
+export const secHead = (title, explain, ...extra) => h('div', {},
+  h('div', { class: 'sec-head' }, h('h2', { class: 'h2' }, title), ...extra),
+  h('p', { class: 'explain' }, explain));
 
 // SVG helpers shared by the lane charts.
 export const hatch = (id, col) => s('pattern', { id, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
@@ -84,13 +72,6 @@ export const vline = (svg, x, y0, y1, col, label, dy = -4) => {
   svg.append(s('line', { x1: x, x2: x, y1: y0, y2: y1, stroke: col, 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }));
   if (label) svg.append(s('text', { x: x + 4, y: y0 + dy, 'font-size': 10, fill: col, text: label }));
 };
-// A cursor following the clock across an x scale over absolute time.
-export const cursor = (svg, clock, xs, t0, y0, y1) => {
-  const line = s('line', { y1: y0, y2: y1, stroke: COL.green, 'stroke-width': 1.5, opacity: 0.9, style: 'pointer-events:none' });
-  svg.append(line);
-  clock.on((v) => { const x = xs(t0 + v); line.setAttribute('x1', x); line.setAttribute('x2', x); });
-  return line;
-};
 // Node label in an SVG: avatar + host name in the client's colour.
 export const nodeLabel = (svg, x, y, host, size = 12) => {
   svg.append(avatar(clientOf(host), size + 4, { x, y: y - size }), s('text', { x: x + size + 10, y: y + 1, 'font-size': size, 'font-weight': 600, fill: color(host), text: host }));
@@ -99,4 +80,3 @@ export const nodeLabel = (svg, x, y, host, size = 12) => {
 export const nearest = (rows, t) => { let lo = 0, hi = rows.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; rows[m][0] < t ? (lo = m + 1) : (hi = m); } return lo; };
 export const ms = (v) => `${fmt.n(v, v < 100 ? 1 : 0)} ms`;
 export const pct = (v) => v == null ? '—' : `${Math.round(v * 100)} %`;
-export const motion = !REDUCED;

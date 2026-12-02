@@ -1,6 +1,0 @@
-{"ts":"2026-10-13T11:37:50Z","unix":1791891470.641229614,"client":"nethermind","phase":"P1","edge":"start","note":"window 4h"}
-{"ts":"2026-10-13T15:37:50Z","unix":1791905870.666539879,"client":"nethermind","phase":"P1","edge":"end"}
-{"ts": "2026-10-14T08:39:37Z", "unix": 1791967177.0080156, "client": "nethermind", "phase": "sync-catchup", "edge": "start", "note": "EL head 26186999"}
-{"ts": "2026-10-14T08:48:27Z", "unix": 1791967707.152437, "client": "nethermind", "phase": "sync-catchup", "edge": "end", "note": "EL head 26189642, lag 0"}
-{"ts": "2026-10-14T09:53:51Z", "unix": 1791971631.7163093, "client": "nethermind", "phase": "P2a", "edge": "start", "note": "round 2: consumption pair"}
-{"ts": "2026-10-14T11:25:55Z", "unix": 1791977155.7910793, "client": "nethermind", "phase": "P2a", "edge": "end"}

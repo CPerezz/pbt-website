@@ -1,4 +1,4 @@
-/* PBT Lab benchmarks: same tokens as lab.html (README "Design Tokens"), but a scrolling page. */
+/* PBT Lab shared styles: same tokens as lab.html (docs/explorer-notes.md "Design Tokens"), but a scrolling page. */
 :root {
   --bg: #0A0D14; --panel: rgba(12,16,24,.9); --ink: #E2E6E2; --ink2: #B9C2B9; --muted: #8F9A8F; --line: rgba(226,230,226,.16);
   --green: #33FF33; --blue: #6CB8EA; --amber: #E69F00; --mint: #1FC08F; --orange: #FF9F43; --red: #F0504A; --lilac: #B57BFF; --verm: #D55E00;
@@ -14,12 +14,7 @@ button { font: inherit; color: inherit }
 svg text { font-family: 'IBM Plex Mono', ui-monospace, monospace }
 
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px }
-.top { position: sticky; top: 0; z-index: 20; background: rgba(10,13,20,.86); backdrop-filter: blur(6px); border-bottom: 1px solid rgba(226,230,226,.08) }
-.top .wrap { display: flex; align-items: center; gap: 16px; min-height: 60px; flex-wrap: wrap }
-.logo { font-family: VT323, monospace; font-size: 30px; line-height: 1; color: var(--green); letter-spacing: 1px; text-shadow: 0 0 12px rgba(51,255,51,.45); text-decoration: none }
-.logo:hover { color: var(--green) }
 .crumb { font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase }
-.grow { flex: 1 }
 
 .lbl { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
 .big { font-family: VT323, monospace; font-size: 34px; line-height: 1 }
@@ -63,13 +58,6 @@ a.num:hover { border-bottom-color: currentColor }
 /* Bars (site's race-bar idiom) */
 .track { height: 10px; border-radius: 5px; background: rgba(226,230,226,.07); overflow: hidden }
 .fill { height: 100%; border-radius: 5px; width: 0; transition: width 1.2s cubic-bezier(.2,.9,.25,1) }
-
-/* Clock controls */
-.clock { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
-.clock button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(51,255,51,.45); background: rgba(51,255,51,.1); color: var(--green); cursor: pointer; font-size: 13px; line-height: 1 }
-.clock button:hover { background: var(--green); color: var(--bg) }
-.clock input[type=range] { flex: 1; min-width: 160px; accent-color: var(--green) }
-.clock .t { font-family: VT323, monospace; font-size: 24px; color: var(--green); min-width: 104px }
 
 .reveal { opacity: 0; transform: translateY(10px); transition: opacity .6s ease, transform .6s ease }
 .reveal.in { opacity: 1; transform: none }
