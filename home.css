@@ -21,6 +21,8 @@ body { font-size: 16px }
 .status-row dt { font-weight: 500; display: flex; flex-direction: column; align-items: start; gap: 10px }
 .status-row dd { margin: 0; color: var(--ink2); line-height: 1.8 }
 .status-tag { font-size: 13px; color: var(--amber); border: 1px solid rgba(230,159,0,.4); padding: 2px 9px; border-radius: 4px }
+.rehearsal-callout { margin: 20px 0 0; padding: 24px 28px; border: 1px solid rgba(51,255,51,.45); border-left: 4px solid var(--green); border-radius: 8px; background: linear-gradient(115deg, rgba(31,192,143,.18), rgba(51,255,51,.05)); box-shadow: 0 0 28px rgba(51,255,51,.08); color: var(--ink); line-height: 1.8; text-wrap: pretty }
+.rehearsal-callout a { text-decoration-thickness: 2px; text-underline-offset: 4px }
 .explore-heading { padding-top: 24px; padding-bottom: 26px }
 .explore-heading .eyebrow { margin-bottom: 10px }
 .tile-title { font-size: 32px !important }
@@ -33,6 +35,7 @@ footer { font-size: 14px }
   .status-row { grid-template-columns: 1fr; gap: 12px }
   .status-row dt { flex-direction: row; align-items: center; flex-wrap: wrap }
   .development { padding-top: 30px }
+  .rehearsal-callout { padding: 20px }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
 
