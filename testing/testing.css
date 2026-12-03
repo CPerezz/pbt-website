@@ -1,0 +1,50 @@
+/* Testing overview and the results landing pages share the site's existing tokens. */
+html { font-size: 16px }
+body { font-size: 1rem }
+.testing-page { padding-bottom: 64px }
+.testing-intro { padding: 64px 0 36px }
+.eyebrow { margin: 0 0 16px; color: var(--mint); font-size: .875rem; letter-spacing: .08em; text-transform: uppercase }
+.testing-intro .h1 { line-height: 1; overflow-wrap: anywhere }
+.lead { max-width: 880px; margin: 26px 0 20px; font-size: 1.125rem; line-height: 1.8; color: var(--ink2) }
+.updated, .source-status, .card-source { color: var(--muted); font-size: .875rem; line-height: 1.8 }
+.devnet-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 8px 0 64px }
+.devnet-card { display: flex; flex-direction: column; min-width: 0; padding: 28px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel) }
+.devnet-card h2 { margin: 0 0 12px; font-family: VT323, monospace; font-weight: 400; font-size: 2.25rem; line-height: 1.1 }
+.devnet-card p:not(.eyebrow) { margin: 0 0 20px; line-height: 1.8; color: var(--ink2) }
+.devnet-card .card-source { color: var(--muted) }
+.result-link { display: inline-block; width: fit-content; max-width: 100%; padding: 12px 16px; border: 1px solid var(--green); border-radius: 6px; color: var(--green); text-decoration: none; font-weight: 500; font-size: 1rem; line-height: 1.6 }
+.devnet-card .result-link { margin-top: auto }
+.result-link:hover { background: var(--green); color: var(--bg) }
+.test-suites { border-top: 1px solid var(--line); padding-top: 38px }
+.suite { max-width: 940px; padding-top: 30px }
+.suite + .suite { margin-top: 28px; border-top: 1px solid var(--line) }
+.suite h3 { margin: 0 0 16px; font-size: 1.125rem; font-weight: 500 }
+.suite p { color: var(--ink2); line-height: 1.8 }
+.suite .source-status { color: var(--muted) }
+a, code { overflow-wrap: anywhere }
+footer { font-size: .875rem }
+@media (max-width: 760px) {
+  .testing-page { padding-left: 16px; padding-right: 16px }
+  .testing-intro { padding-top: 40px }
+  .testing-intro .h1 { font-size: clamp(2.5rem, 11vw, 4rem) }
+  .devnet-grid { grid-template-columns: 1fr; gap: 20px; padding-bottom: 40px }
+  .devnet-card { padding: 22px }
+  .lead { font-size: 1rem }
+}
+
+.devnet-visual { margin: 4px 0 26px; padding: 22px 0 0; border-top: 1px solid var(--line) }
+.test-path { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; margin-bottom: 24px; font-size: .875rem }
+.test-path > span { color: var(--ink2) }
+.test-path > b { grid-column: 2; grid-row: 1; color: var(--mint); font-weight: 400 }
+.chain-track { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; position: relative; padding: 8px 0 }
+.chain-track::before { content: ''; position: absolute; left: 0; right: 0; height: 1px; background: var(--mint) }
+.chain-track i { position: relative; flex: 1; height: 25px; border: 1px solid var(--mint); border-radius: 3px; background: #102b28 }
+.migration-track i:nth-child(-n+3) { border-color: var(--blue); background: #172a39 }
+.visual-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 20px }
+.visual-tags span { padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; color: var(--ink2); font-size: .875rem }
+.devnet-visual figcaption { font-size: .875rem; line-height: 1.6; margin-top: 16px }
+/* Reuse the landing page's data-driven import comparison. */
+.import-visual { padding-bottom: 12px }
+.import-visual .lbl, .import-visual .chip { font-size: .875rem; white-space: normal }
+.import-visual .who { font-size: .875rem }
+.import-visual .row { gap: 8px }

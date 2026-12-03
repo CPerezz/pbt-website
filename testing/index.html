@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance and testing — PBT Lab</title>
+<meta name="description" content="PBT devnets, mainnet rehearsal findings, and shared tree and offline migration test coverage.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Performance and testing — PBT Lab">
+<meta property="og:description" content="PBT devnets, mainnet rehearsal findings, and shared tree and offline migration test coverage.">
+<meta property="og:url" content="https://cperezz.github.io/pbt-website/testing/">
+<meta property="og:image" content="https://cperezz.github.io/pbt-website/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&amp;family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
+<link rel="stylesheet" href="../assets/shared/base.css">
+<link rel="stylesheet" href="./testing.css">
+<link rel="stylesheet" href="../assets/shared/site-header.css">
+<script src="../assets/shared/site-header.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-logo" href="../" aria-label="PBT Lab home">PBT·LAB</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../lab.html">Explore</a>
+      <a href="../testing/">Performance and testing</a>
+      <a href="../offline-migration/">Offline migration</a>
+      <a href="../design-notes/">Design notes</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap testing-page">
+  <section class="testing-intro" aria-labelledby="page-title">
+    <p class="eyebrow">Ethereum · PBT development</p>
+    <h1 class="h1" id="page-title">Performance<br><span class="glow">and testing.</span></h1>
+    <p class="lead">Testing PBT means checking the tree, moving a live chain onto it, and measuring the cost under realistic state and load. These devnets and shared test suites cover different parts of that work.</p>
+    <p class="updated">Sources checked <time datetime="2026-11-30">30 November 2026</time>.</p>
+  </section>
+
+  <section class="devnet-grid" aria-label="Devnets">
+    <article class="devnet-card" aria-labelledby="pbt-title">
+      <p class="eyebrow">Tree correctness · live migration</p>
+      <h2 id="pbt-title">PBT devnet</h2>
+      <p>A differential devnet for Geth, Erigon, Nethermind, and Besu. It tests PBT from genesis and migration from the Merkle Patricia Trie on a live chain, with consensus clients driving block production.</p>
+      <figure class="devnet-visual">
+        <div class="test-path"><span>From genesis</span><div class="chain-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><b>PBT</b></div>
+        <div class="test-path"><span>Live migration</span><div class="chain-track migration-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><b>MPT / PBT</b></div>
+        <div class="visual-tags"><span>Reorgs</span><span>Partitions</span><span>Snapshot import</span></div>
+      </figure>
+      <a class="result-link" href="./pbt-devnet/">PBT devnet deepdive</a>
+    </article>
+    <article class="devnet-card" aria-labelledby="rehearsal-title">
+      <p class="eyebrow">Mainnet state · migration cost</p>
+      <h2 id="rehearsal-title">Mainnet rehearsal devnet</h2>
+      <p>A nine-day rehearsal with nine nodes across Geth, Erigon, Nethermind, and Besu compared snapshot import, self-conversion, and dual commitment on mainnet-derived state, under sustained load.</p>
+      <div class="devnet-visual import-visual" id="race" aria-label="Mainnet rehearsal snapshot import and replay comparison">
+        <noscript>Enable JavaScript to view the snapshot import comparison.</noscript>
+      </div>
+      <a class="result-link" href="./mainnet-rehearsal/">Mainnet rehearsal results</a>
+    </article>
+  </section>
+
+  <section class="test-suites" aria-labelledby="suites-title">
+    <p class="eyebrow">Shared reference and conformance tests</p>
+    <h2 class="h2" id="suites-title">Test suites</h2>
+    <article class="suite" aria-labelledby="execution-title">
+      <h3 id="execution-title">execution-specs · EIP-8297</h3>
+      <p>The <a href="https://github.com/ethereum/execution-specs/tree/projects/binary-trie/src/ethereum/binary_trie">PBT implementation</a> and <a href="https://github.com/ethereum/execution-specs/tree/projects/binary-trie/tests/binary_trie">tree test suite</a> live on <a href="https://github.com/ethereum/execution-specs/tree/projects/binary-trie">projects/binary-trie</a>. They cover trie operations, state embedding, code chunking, storage boundaries, reference roots, and comparisons with MPT state behavior.</p>
+      <p><a href="https://github.com/ethereum/execution-specs/tree/projects/binary-trie/tests/binary_tree/eip8297_partitioned_binary_tree">EIP-8297 execution tests</a> also cover account and delegation lifecycles, shared code, storage writes, and multi-block execution.</p>
+      <p class="source-status">Status: present on the project branch at <a href="https://github.com/ethereum/execution-specs/tree/09d2088cf9f338e660cb04f948653baf544b7ba6"><code>09d2088</code></a>.</p>
+    </article>
+    <article class="suite" aria-labelledby="hive-title">
+      <h3 id="hive-title">Hive · offline converter and snapshot consumers</h3>
+      <p><a href="https://github.com/ethereum/hive/pull/1614">Hive PR #1614</a> tests the EIP-8347 preimage file and PBT snapshot. Clients must accept valid artifacts, reject defective ones, reproduce canonical bytes when converting, and refuse conversion when a required source preimage is missing. Unsupported features and crashes are reported separately.</p>
+      <p class="source-status">Status: open PR at <a href="https://github.com/CPerezz/hive/tree/1d1a94c0e4a98ea0871d305364b118f9349c376a/simulators/ethereum/pbt-artifacts"><code>1d1a94c</code></a>, using pinned PBT client branches.</p>
+    </article>
+  </section>
+</main>
+<footer class="site-footer"><div class="wrap"><a href="../">PBT Lab home</a> · <a href="https://eips.ethereum.org/EIPS/eip-8297">EIP-8297</a> · <a href="https://eips.ethereum.org/EIPS/eip-8347">EIP-8347</a> · <a href="https://github.com/CPerezz/pbt-website" target="_blank" rel="noopener">GitHub</a></div></footer>
+<script type="module" src="../home.js"></script>
+</body>
+</html>

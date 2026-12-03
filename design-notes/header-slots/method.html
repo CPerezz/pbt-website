@@ -7,16 +7,28 @@
 <meta name="description" content="How the header-slot design notes were measured on mainnet, their caveats, and how to rerun every query.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
-<link rel="stylesheet" href="../../benchmarks/bench.css">
+<link rel="stylesheet" href="../../assets/shared/base.css">
 <link rel="stylesheet" href="../notes.css">
+<link rel="stylesheet" href="../../assets/shared/site-header.css">
+<script src="../../assets/shared/site-header.js" defer></script>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="logo" href="../../" aria-label="PBT Lab home">PBT·LAB</a>
-  <span class="crumb"><a href="../" style="color:inherit;text-decoration:none">Design notes</a> · <a href="./" style="color:inherit;text-decoration:none">The first 64 slots</a> · method</span>
-</div></header>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-logo" href="../../" aria-label="PBT Lab home">PBT·LAB</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../../lab.html">Explore</a>
+      <a href="../../testing/">Performance and testing</a>
+      <a href="../../offline-migration/">Offline migration</a>
+      <a href="../../design-notes/">Design notes</a>
+    </nav>
+  </div>
+</header>
 
 <main>
+<div class="page-context wrap">
+  <span class="crumb"><a href="../" style="color:inherit;text-decoration:none">Design notes</a> · <a href="./" style="color:inherit;text-decoration:none">The first 64 slots</a> · method</span>
+</div>
 <section class="wrap" style="padding:56px 28px 18px">
   <h1 class="h1">Method and <span class="glow">data.</span></h1>
   <p class="lead">Every note on the account header uses the data below. Every measured number in a note links to the raw query output behind it; hover a number to see its files.</p>
@@ -42,11 +54,7 @@ python3 labels.py && python3 analyze.py   # names from the contracts themselves 
   <nav class="next" aria-label="More notes"><a href="./"><span>all notes</span>The first 64 slots</a></nav>
 </div></section>
 </main>
-<footer><div class="wrap">
-  <a href="./">The first 64 slots</a> · <a href="../">Design notes</a>
-  · <a href="https://eips.ethereum.org/EIPS/eip-8297" target="_blank" rel="noopener">EIP-8297</a>
-  · <a href="https://github.com/CPerezz/pbt-website" target="_blank" rel="noopener">GitHub</a>
-</div></footer>
+<footer class="site-footer"><div class="wrap"><a href="../../">PBT Lab home</a> · <a href="https://eips.ethereum.org/EIPS/eip-8297">EIP-8297</a> · <a href="https://eips.ethereum.org/EIPS/eip-8347">EIP-8347</a> · <a href="https://github.com/CPerezz/pbt-website" target="_blank" rel="noopener">GitHub</a></div></footer>
 <script type="module" src="notes.js"></script>
 </body>
 </html>

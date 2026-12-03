@@ -4,8 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<link rel="stylesheet" href="./assets/shared/site-header.css">
+<script src="./assets/shared/site-header.js" defer></script>
 </head>
-<body>
+<body class="explorer-page">
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-logo" href="./" aria-label="PBT Lab home">PBT·LAB</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="./lab.html">Explore</a>
+      <a href="./testing/">Performance and testing</a>
+      <a href="./offline-migration/">Offline migration</a>
+      <a href="./design-notes/">Design notes</a>
+    </nav>
+  </div>
+</header>
 <x-dc>
 <helmet>
 <title>Explore the tree in 3D — PBT Lab</title>
@@ -59,15 +72,13 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus
 <script src="pbt-scene-v4.js"></script>
 <script src="pbt-beats-v5.js"></script>
 </helmet>
-<div style="position:fixed;inset:0;background:#0A0D14;color:#E2E6E2;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;line-height:1.45;overflow:hidden">
+<div style="position:fixed;inset:var(--site-header-height, 60px) 0 var(--site-footer-height, 0px);background:#0A0D14;color:#E2E6E2;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;line-height:1.45;overflow:hidden">
   <div ref="{{ sceneRef }}" style="position:absolute;inset:0"></div>
   <div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 60% 45%, rgba(10,13,20,0) 45%, rgba(5,7,11,.75) 100%)"></div>
 
   <!-- top-left HUD column -->
   <div style="position:absolute;left:24px;top:20px;width:min(380px, calc(100vw - 48px));max-height:calc(100vh - 132px);display:flex;flex-direction:column;gap:12px;pointer-events:none;z-index:5">
     <div style="display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;pointer-events:auto">
-      <a href="./" aria-label="PBT Lab home" style="text-decoration:none;font-family:VT323,monospace;font-size:30px;line-height:1;color:#33FF33;letter-spacing:1px;text-shadow:0 0 12px rgba(51,255,51,.45)">PBT·LAB</a>
-      <span style="font-size:11px;color:#8F9A8F;letter-spacing:.08em;text-transform:uppercase">EIP-8297 state tree</span>
       <sc-if value="{{ showCorners }}" hint-placeholder-val="{{ false }}"><button onClick="{{ goHome }}" aria-label="Pick another action" style="display:flex;align-items:center;gap:7px;background:rgba(51,255,51,.1);border:1px solid #33FF33;color:#33FF33;border-radius:7px;padding:7px 13px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:0 0 14px rgba(51,255,51,.18)" style-hover="background:#33FF33;color:#0A0D14"><span style="font-size:15px;line-height:1">⌂</span>Pick another action</button></sc-if>
     </div>
     <sc-if value="{{ showTitle }}" hint-placeholder-val="{{ false }}">

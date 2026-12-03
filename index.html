@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PBT Lab — Ethereum's Partitioned Binary Tree</title>
-<meta name="description" content="An interactive 3D explainer of EIP-8297's Partitioned Binary Tree, plus mainnet import benchmarks for EIP-8347. Pick an action and watch exactly what gets hashed.">
+<meta name="description" content="Ethereum’s proposed Partitioned Binary Tree: the design, migration from MPT, development status, testing, and an interactive tree explorer.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PBT Lab — Ethereum's Partitioned Binary Tree">
-<meta property="og:description" content="An interactive 3D explainer of EIP-8297's Partitioned Binary Tree, plus mainnet import benchmarks for EIP-8347.">
+<meta property="og:description" content="Explore Ethereum’s proposed Partitioned Binary Tree, its development status, testing, and migration from MPT.">
 <meta property="og:url" content="https://cperezz.github.io/pbt-website/">
 <meta property="og:image" content="https://cperezz.github.io/pbt-website/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PBT Lab — Ethereum's Partitioned Binary Tree">
-<meta name="twitter:description" content="An interactive 3D explainer of EIP-8297's Partitioned Binary Tree, plus mainnet import benchmarks for EIP-8347.">
+<meta name="twitter:description" content="Explore Ethereum’s proposed Partitioned Binary Tree, its development status, testing, and migration from MPT.">
 <meta name="twitter:image" content="https://cperezz.github.io/pbt-website/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
-<link rel="stylesheet" href="benchmarks/bench.css">
+<link rel="stylesheet" href="assets/shared/base.css">
+<link rel="stylesheet" href="home.css">
 <style>
   .hero { padding: 64px 28px 44px }
   .tiles { padding-bottom: 64px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
@@ -32,73 +33,127 @@
   .tile-title { font-family: VT323, monospace; font-size: 26px; line-height: 1; color: var(--ink); text-decoration: none }
   a.tile:hover .tile-title { color: var(--green) }
   .tile-desc { font-size: 12px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-  .tile.wide { grid-column: 1 / -1; flex-direction: row }
-  .tile.wide .tile-media { height: auto; width: 420px; flex: none; padding: 24px 28px; display: grid; grid-template-columns: repeat(32, 1fr); gap: 2px; align-content: center }
-  .tile.wide .tile-media i { aspect-ratio: 1; border-radius: 2px; background: rgba(226,230,226,.07) }
-  .tile.wide .tile-media i.b { background: var(--blue) } .tile.wide .tile-media i.c { background: var(--amber) }
-  .tile.wide .tile-media i.d { background: var(--lilac) } .tile.wide .tile-media i.s { background: var(--mint) }
-  .tile.wide .tile-body { justify-content: center }
-  .tile.wide .tile-desc { white-space: normal }
+  .design-tile { grid-column: 1 / -1; flex-direction: row }
+  .design-tile .tile-media { width: 420px; flex: none; height: auto; padding: 24px 28px; display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 2px; align-content: center }
+  .design-tile .tile-body { justify-content: center }
+  .design-tile .tile-media i { aspect-ratio: 1; border-radius: 2px; background: rgba(226,230,226,.07) }
+  .design-tile .tile-media i.b { background: var(--blue) } .design-tile .tile-media i.c { background: var(--amber) }
+  .design-tile .tile-media i.d { background: var(--lilac) } .design-tile .tile-media i.s { background: var(--mint) }
   @media (prefers-reduced-motion: reduce) {
     .tile-media video { display: none }
     .tile-media img.fallback { display: block }
   }
   @media (max-width: 760px) {
     .tiles { grid-template-columns: 1fr }
+    .design-tile { flex-direction: column }
+    .design-tile .tile-media { width: auto }
     .tile-desc { white-space: normal }
-    .tile.wide { flex-direction: column }
-    .tile.wide .tile-media { width: auto }
   }
 </style>
+<link rel="stylesheet" href="./assets/shared/site-header.css">
+<script src="./assets/shared/site-header.js" defer></script>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <span class="logo">PBT·LAB</span>
-  <span class="grow"></span>
-  <nav class="row" aria-label="Primary" style="gap:20px;font-size:12.5px">
-    <a href="lab.html">Explore</a>
-    <a href="benchmarks/">Benchmarks</a>
-    <a href="design-notes/">Design notes</a>
-    <a href="https://eips.ethereum.org/EIPS/eip-8297" target="_blank" rel="noopener">EIPs ↗</a>
-    <a href="https://github.com/CPerezz/pbt-website" target="_blank" rel="noopener">GitHub ↗</a>
-  </nav>
-</div></header>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-logo" href="./" aria-label="PBT Lab home">PBT·LAB</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="./lab.html">Explore</a>
+      <a href="./testing/">Performance and testing</a>
+      <a href="./offline-migration/">Offline migration</a>
+      <a href="./design-notes/">Design notes</a>
+    </nav>
+  </div>
+</header>
 <main>
-  <section class="wrap hero">
-    <h1 class="h1">Ethereum's state tree, <span class="glow">made visible.</span></h1>
-    <p class="cap" style="margin-top:10px;font-size:13px">Pick an action and watch exactly what gets hashed — then see it holding up on mainnet.</p>
+  <section class="wrap hero" aria-labelledby="intro-title">
+    <p class="eyebrow">Ethereum · State protocol research</p>
+    <h1 class="h1" id="intro-title">Meet the<br><span class="glow">Partitioned Binary Tree</span></h1>
+    <div class="hero-content">
+      <div class="hero-copy">
+        <p class="intro">The Partitioned Binary Tree (PBT) is a proposed replacement for Ethereum’s Merkle Patricia Trie (MPT). It brings account data, contract code, and storage into one binary tree</p>
+        <p class="intro secondary">Designed for smaller state proofs and protocol-friendliness. It makes upgrades and new features such as new types of state and state tiering easier to ship. It also groups related data and adds code chunking for more performance.</p>
+      </div>
+      <a class="tile hero-explorer" href="lab.html">
+        <div class="tile-media">
+          <video src="media/home-hero-orbit.webm" poster="media/home-hero-poster.webp" autoplay muted loop playsinline></video>
+          <img class="fallback" src="media/home-hero-poster.webp" alt="The PBT tree, orbiting" loading="lazy">
+        </div>
+        <div class="tile-body">
+          <div class="tile-title">Explore the tree</div>
+          <div class="tile-desc">Take a trip · zone atlas · why PBT · forge a key</div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="wrap development" aria-labelledby="development-title">
+    <div class="status-heading">
+      <div><p class="eyebrow">Work in progress</p><h2 class="h2" id="development-title">Where PBT stands</h2></div>
+      <p class="updated">Last updated <time datetime="2026-12-03">3 December 2026</time></p>
+    </div>
+    <p class="status-intro">Specifications are in draft, client implementations are being developed, and testing covers both the tree and its migration.</p>
+    <dl class="status-list">
+      <div class="status-row">
+        <dt>Specifications</dt>
+        <dd>
+          <ul class="testing-summary">
+            <li><a href="https://eips.ethereum.org/EIPS/eip-8297">EIP-8297</a> defines the tree and state encoding.</li>
+            <li><a href="https://eips.ethereum.org/EIPS/eip-8347">EIP-8347</a> defines offline conversion, verification, catch-up, and activation.</li>
+          </ul>
+        </dd>
+      </div>
+      <div class="status-row">
+        <dt>Client implementations</dt>
+        <dd>Development spans <a href="https://github.com/CPerezz/go-ethereum/tree/pbt">Geth</a>, <a href="https://github.com/erigontech/erigon/tree/binary-trie">Erigon</a>, <a href="https://github.com/NethermindEth/nethermind/tree/pbt-state">Nethermind</a>, and <a href="https://github.com/matkt/besu/tree/glamsterdam-devnet-8-pbt">Besu</a>.</dd>
+      </div>
+      <div class="status-row" id="testing">
+        <dt>Performance and testing</dt>
+        <dd>
+          <ul class="testing-summary">
+            <li><a href="https://github.com/ethereum/execution-specs/tree/projects/binary-trie">execution-specs@projects/binary-trie</a> contains PBT specs and tests.</li>
+            <li><a href="https://github.com/ethereum/hive/pull/1614">Hive PR #1614</a> adds checks for the offline converter.</li>
+            <li><a href="https://github.com/CPerezz/pbt-devnet">CPerezz/pbt-devnet</a> exercises PBT from genesis and migration on a live chain.</li>
+            <li>A <a href="https://github.com/ethpandaops/glamsterdam-devnets/tree/ffa525d66772c9e80dfa44b664a7d29da9d828b3/ansible/inventories/pbt-1">rehearsal devnet</a> tested the migration on mainnet state and load.</li>
+          </ul>
+        </dd>
+      </div>
+    </dl>
+    <p class="rehearsal-callout">Explore the results of the migration mainnet rehearsal <a href="testing/mainnet-rehearsal/">here</a></p>
+  </section>
+
+  <section class="wrap explore-heading" aria-labelledby="explore-title">
+    <p class="eyebrow">Go deeper</p><h2 class="h2" id="explore-title">Additional resources</h2>
   </section>
   <section class="wrap tiles">
-    <a class="tile" href="lab.html">
-      <div class="tile-media">
-        <video src="media/home-hero-orbit.webm" poster="media/home-hero-poster.webp" autoplay muted loop playsinline></video>
-        <img class="fallback" src="media/home-hero-poster.webp" alt="The PBT tree, orbiting" loading="lazy">
-      </div>
-      <div class="tile-body">
-        <div class="tile-title">Explore the tree →</div>
-        <div class="tile-desc">Take a trip · zone atlas · why PBT · forge a key</div>
-      </div>
-    </a>
-    <a class="tile" href="benchmarks/">
+
+    <a class="tile" href="testing/">
       <div class="tile-media race-media"><div id="race"></div></div>
       <div class="tile-body">
-        <div class="tile-title">Mainnet benchmarks →</div>
-        <div class="tile-desc">One mainnet snapshot, every client.</div>
+        <div class="tile-title">Performance and testing</div>
+        <div class="tile-desc">Test coverage, migration checks, and mainnet import measurements.</div>
       </div>
     </a>
-    <a class="tile wide" href="design-notes/">
+    <a class="tile migration-tile" href="offline-migration/">
+      <div class="tile-media migration-media" aria-hidden="true">
+        <div class="migration-tracks"><span class="migration-mpt">MPT stays canonical</span><span class="migration-pbt">PBT builds alongside</span></div>
+        <div class="migration-preview"><span>Convert</span><span>Verify</span><span>Catch up</span><span class="migration-fork">Fork to PBT</span></div>
+      </div>
+      <div class="tile-body">
+        <div class="tile-title">Offline migration</div>
+        <div class="tile-desc">How nodes prepare PBT while the chain runs, and how it compares with online migration.</div>
+      </div>
+    </a>
+    <a class="tile design-tile" href="design-notes/">
       <div class="tile-media" id="stem-mini" aria-hidden="true"></div>
       <div class="tile-body">
-        <div class="tile-title">Design notes →</div>
+        <div class="tile-title">Design notes</div>
         <div class="tile-desc">Claims, open questions and proposals about the PBT design, each tested on mainnet data.</div>
       </div>
     </a>
   </section>
 </main>
-<footer><div class="wrap">
-  <a href="https://eips.ethereum.org/EIPS/eip-8297" target="_blank" rel="noopener">EIP-8297</a>
-  · <a href="https://eips.ethereum.org/EIPS/eip-8347" target="_blank" rel="noopener">EIP-8347</a>
-</div></footer>
+<footer class="site-footer"><div class="wrap"><a href="./">PBT Lab home</a> · <a href="https://eips.ethereum.org/EIPS/eip-8297">EIP-8297</a> · <a href="https://eips.ethereum.org/EIPS/eip-8347">EIP-8347</a> · <a href="https://github.com/CPerezz/pbt-website" target="_blank" rel="noopener">GitHub</a></div></footer>
 <script type="module" src="home.js"></script>
 </body>
 </html>

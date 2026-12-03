@@ -1,6 +1,6 @@
 // The first 64 slots: fills every [data-n] number and draws the figures of this topic's notes from data/summary.json.
 // Each number links to the raw query output it comes from (the site's provenance rule).
-import { h, s, COL, scale, fmt, getJSON, hover, reveal } from '../../benchmarks/bench.js';
+import { h, s, COL, scale, fmt, getJSON, hover, reveal } from '../../assets/shared/ui.js';
 
 const DATA = new URL('data/', import.meta.url).href;
 const S = await getJSON(`${DATA}summary.json`);

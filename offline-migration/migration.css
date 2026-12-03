@@ -1,0 +1,111 @@
+html { font-size: 16px }
+body { font-size: 1rem }
+.migration-page { padding-bottom: 72px }
+.migration-intro { padding: 64px 0 40px }
+.migration-intro .h1 { line-height: 1 }
+.eyebrow { margin: 0 0 16px; color: var(--mint); font-size: .875rem; letter-spacing: .08em; text-transform: uppercase }
+.lead { max-width: 960px; font-size: 1.125rem; line-height: 1.85; color: var(--ink2); margin: 28px 0 }
+p { line-height: 1.85; color: var(--ink2) }
+.source-note { color: var(--muted); font-size: .875rem; max-width: 960px }
+.migration-section { border-top: 1px solid var(--line); padding-top: 40px; margin-top: 20px }
+.steps { list-style: none; counter-reset: step; margin: 36px 0 0; padding: 0 }
+.steps > li { counter-increment: step; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--line) }
+.steps > li::before { content: counter(step); font-family: VT323, monospace; font-size: 2.5rem; line-height: 1; color: var(--mint) }
+h3 { margin: 0 0 14px; font-size: 1.25rem; font-weight: 500 }
+.steps p { max-width: 900px; margin: 0 0 14px }
+.steps p:last-child { margin-bottom: 0 }
+h4 { margin: 0 0 10px; font-size: 1rem; color: var(--mint); font-weight: 500 }
+.process-note { padding: 20px 24px; border-left: 3px solid var(--green); background: var(--panel); margin-bottom: 40px }
+.section-intro { max-width: 950px; margin: 26px 0 }
+.table-scroll { overflow-x: auto; margin: 28px 0 20px }
+table { width: 100%; border-collapse: collapse; min-width: 650px; text-align: left }
+caption { text-align: left; color: var(--muted); font-size: .875rem; padding-bottom: 18px }
+th, td { border-bottom: 1px solid var(--line); padding: 18px 20px; vertical-align: top; line-height: 1.75 }
+thead th { background: var(--panel); font-weight: 500 }
+thead th:last-child { color: var(--green) }
+tbody th { font-weight: 400; width: 23% }
+td { color: var(--ink2); width: 38.5% }
+.result-link { display: inline-block; padding: 12px 16px; border: 1px solid var(--green); border-radius: 6px; text-decoration: none; line-height: 1.6 }
+a, code { overflow-wrap: anywhere }
+footer { font-size: .875rem }
+@media (max-width: 760px) {
+  .migration-intro { padding-top: 40px }
+  .migration-intro .h1 { font-size: clamp(3rem, 12vw, 4.5rem) }
+  .lead { font-size: 1rem }
+  .steps > li { grid-template-columns: 28px minmax(0, 1fr); gap: 12px }
+  .migration-section .h2 { font-size: 2.25rem }
+}
+
+/* Native diagrams share the site's type, zone colors, and fine borders. */
+html { scroll-behavior: smooth; scroll-padding-top: 100px }
+.migration-diagram { margin: 28px 0; padding: 24px; background: #080c13; border: 1px solid var(--line); border-radius: 8px }
+.migration-diagram figcaption { color: var(--muted); font-size: .875rem; line-height: 1.7; margin-top: 22px; max-width: 900px }
+.diagram-node { padding: 16px; border: 1px solid var(--line); background: var(--panel); border-radius: 4px; text-align: center; font-size: 1rem; line-height: 1.6; min-width: 0 }
+.diagram-node small { display: block; font-size: .875rem; color: var(--ink2); margin-top: 6px }
+.mpt-node { color: var(--blue); border-color: rgba(108,184,234,.5) }
+.pbt-node { color: var(--mint); border-color: rgba(31,192,143,.5) }
+.verified-node { color: var(--green); border-color: rgba(51,255,51,.5) }
+.flow-rail { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 16px }
+.flow-rail a { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; text-decoration: none; color: var(--ink) }
+.flow-rail a:not(:last-child)::after { content: ''; position: absolute; top: 19px; left: 44px; right: -10px; height: 1px; background: var(--line) }
+.flow-rail b { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--mint); color: var(--mint); font-family: VT323, monospace; font-size: 1.75rem; font-weight: 400; border-radius: 50% }
+.flow-rail strong { font-size: 1rem; font-weight: 500 }
+.flow-rail span { font-size: .875rem; color: var(--ink2) }
+.flow-rail a:hover strong { color: var(--green) }
+.flow-rail .fork-node b { border-color: var(--green); color: var(--green) }
+.consensus-rail { display: grid; grid-template-columns: 5fr 1fr; margin-top: 24px; gap: 16px; font-size: .875rem }
+.consensus-rail span { padding-top: 12px; border-top: 2px solid var(--blue); color: var(--blue) }
+.consensus-rail span + span { border-color: var(--green); color: var(--green) }
+.route-source { text-align: center; padding-bottom: 24px }
+.route-source .diagram-node { display: inline-block }
+.route-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; position: relative; padding-top: 24px; border-top: 1px solid var(--blue) }
+.route-source::after { content: ''; display: block; width: 1px; height: 24px; background: var(--blue); margin: 0 auto -24px }
+.route-path { text-align: center }
+.flow-down { display: block; font-size: 1.5rem; color: var(--mint); margin: 8px 0 }
+.route-result { margin: 24px auto 0; max-width: 520px; position: relative }
+.route-result::before { content: ''; display: block; width: 1px; height: 24px; background: var(--mint); position: absolute; left: 50%; top: -25px }
+.check-flow { display: grid; grid-template-columns: 150px minmax(0,1fr) 30px minmax(0,1fr); gap: 14px; align-items: center }
+.check-flow + .check-flow { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line) }
+.check-label { font-size: .875rem; color: var(--ink2) }
+.check-label span { display: block; color: var(--mint); margin-top: 8px }
+.equals { text-align: center; color: var(--green); font-size: 2rem }
+.bal-flow { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 20px; align-items: center }
+.bal-sequence { display: flex; align-items: center; gap: 8px; position: relative }
+.bal-sequence::before { content: ''; position: absolute; height: 1px; left: -20px; right: -20px; background: var(--mint) }
+.bal-sequence > span { position: relative; flex: 1; border: 1px solid var(--mint); border-radius: 3px; background: #0c201e; padding: 12px 4px; color: var(--mint); text-align: center; font-size: .875rem }
+.bal-sequence small { display: block; font-size: .875rem; margin-top: 8px; color: var(--ink2) }
+.bal-sequence .bal-ellipsis { flex: 0; border: 0; background: #080c13 }
+.shadow-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px }
+.diagram-label { display: block; font-size: .875rem; margin-bottom: 16px }
+.root-samples { display: flex; flex-wrap: wrap; gap: 6px }
+.root-samples code { color: var(--mint); border: 1px solid rgba(31,192,143,.4); padding: 8px; border-radius: 3px }
+.root-samples .root-mismatch { color: var(--orange); border-color: var(--orange) }
+.root-samples .root-missing { color: var(--muted); border-color: var(--muted); border-style: dashed }
+.shadow-grid small { display: block; margin-top: 16px; font-size: .875rem; color: var(--ink2) }
+.fork-blocks { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 16px; align-items: center }
+.flow-next { color: var(--mint); font-size: 1.5rem }
+.retention-rail { margin-top: 24px; border-top: 2px dashed var(--blue); display: flex; justify-content: space-between; gap: 16px; padding-top: 12px; font-size: .875rem; color: var(--blue) }
+.retention-rail span:last-child { color: var(--green) }
+@media (max-width: 1000px) {
+  .check-flow { grid-template-columns: minmax(0,1fr) 30px minmax(0,1fr) }
+  .check-label { grid-column: 1 / -1; display: flex; justify-content: space-between }
+  .check-label span { margin: 0 }
+  .bal-flow { grid-template-columns: 1fr }
+  .bal-sequence { margin: 0 20px }
+  .shadow-grid { grid-template-columns: 1fr }
+}
+@media (max-width: 760px) {
+  .migration-diagram { padding: 18px; margin: 24px 0 }
+  .flow-rail { grid-template-columns: 1fr; gap: 24px }
+  .flow-rail a { display: grid; grid-template-columns: 40px 1fr; gap: 4px 16px }
+  .flow-rail b { grid-row: span 2 }
+  .flow-rail a:not(:last-child)::after { top: 44px; bottom: -20px; left: 19px; right: auto; height: auto; width: 1px }
+  .consensus-rail { grid-template-columns: 1fr }
+  .route-branches { grid-template-columns: 1fr; gap: 28px }
+  .diagram-node { padding: 12px; font-size: .875rem }
+  .fork-blocks { grid-template-columns: 1fr; gap: 8px }
+  .flow-next { text-align: center; transform: rotate(90deg) }
+  .check-flow { gap: 8px; grid-template-columns: minmax(0,1fr) 18px minmax(0,1fr) }
+  .check-flow .diagram-node { overflow-wrap: anywhere }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }

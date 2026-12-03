@@ -1,4 +1,4 @@
-/* Design notes: shared by the section index and every note. Builds on ../benchmarks/bench.css. */
+/* Design notes: shared by the section index and every note. Builds on ../assets/shared/base.css. */
 html { scroll-behavior: smooth }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
 .prose p, .prose li { font-size: 13.5px; line-height: 1.7; color: var(--ink2); text-wrap: pretty }
