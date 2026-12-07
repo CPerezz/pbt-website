@@ -6,24 +6,31 @@
 .report strong { color: var(--ink) }
 .report code { font-size: .9em }
 .report .testing-intro { padding-bottom: 28px }
-.report-nav { display: flex; flex-wrap: wrap; gap: 14px 24px; margin-top: 28px; font-size: .875rem }
 .report-section { padding: 48px 0; border-top: 1px solid var(--line); scroll-margin-top: 92px }
 .report-section > .h2 { margin-bottom: 24px }
 .report h3 { font-size: 1.0625rem; font-weight: 500; line-height: 1.6; margin: 0 0 12px }
-.migration-diagram { margin: 28px 0; padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel) }
-.migration-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 }
-.migration-steps > div { border-top: 3px solid var(--mint); padding: 20px 22px 4px 0 }
-.migration-steps > div:first-child { border-color: var(--blue) }
-.migration-steps > div:last-child { border-color: var(--green) }
-.migration-steps strong { display: block; font-family: VT323,monospace; font-size: 2rem; font-weight: 400; line-height: 1.2; margin-top: 12px }
 .stage-label { color: var(--mint); font-size: .875rem }
-.migration-steps > div:first-child .stage-label { color: var(--blue) }
-.migration-steps p { margin: 12px 0; font-size: 1rem }
-.report figcaption { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 18px; color: var(--ink2); font-size: .875rem; line-height: 1.85 }
 .scenarios { margin: 32px 0; padding-left: 20px; border-left: 2px solid var(--mint) }
 .scenarios p { margin-bottom: 0 }
-.results-placeholder { padding: 24px; border: 1px dashed var(--line); border-radius: 8px; background: var(--panel) }
-.results-placeholder p { margin: 0; color: var(--muted) }
+.test-types, .result-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; margin: 28px 0 }
+.test-types article, .result-grid article { min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel) }
+.test-types article { border-top: 3px solid var(--mint) }
+.test-types article:first-child { border-top-color: var(--blue) }
+.test-types article:last-child { border-top-color: var(--green) }
+.test-types h3, .result-grid h3 { margin-top: 10px }
+.test-types p, .result-grid p { margin-bottom: 0; font-size: .9375rem }
+.monitor-demo { margin: 32px 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel) }
+.monitor-demo img { display: block; width: 100%; height: auto; background: #fff }
+.monitor-demo figcaption { padding: 16px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; line-height: 1.7 }
+.build-note { color: var(--muted) !important; font-size: .875rem }
+.result-status { display: inline-block; color: var(--green); font-size: .75rem; font-weight: 600; letter-spacing: .12em }
+.result-provenance { margin-top: 38px; padding-top: 30px; border-top: 1px solid var(--line); scroll-margin-top: 92px }
+.result-provenance > h3 { font-family: VT323,monospace; font-size: 1.75rem; font-weight: 400 }
+.table-wrap { margin: 22px 0; overflow-x: auto }
+.pins-table { width: 100%; max-width: 760px; border-collapse: collapse; text-align: left }
+.pins-table th, .pins-table td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top }
+.pins-table thead th { color: var(--muted); font-size: .75rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase }
+.pins-table tbody th { color: var(--ink); font-weight: 500 }
 .run-guide pre { margin: 18px 0; padding: 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8 }
 .run-guide pre code { font: inherit }
 .run-options, .extension-options { display: grid; gap: 24px; margin: 28px 0 }
@@ -37,11 +44,7 @@
 .report .source-note { color: var(--muted); font-size: .875rem }
 @media (max-width: 760px) {
   .report-section { padding: 36px 0; scroll-margin-top: 140px }
-  .migration-diagram, .results-placeholder { padding: 20px }
-  .migration-steps { grid-template-columns: 1fr }
-  .migration-steps { gap: 20px }
-  .migration-steps > div { padding-right: 0 }
-  .run-options, .extension-options { grid-template-columns: 1fr }
+  .test-types, .result-grid, .run-options, .extension-options { grid-template-columns: 1fr }
+  .test-types article, .result-grid article { padding: 20px }
   .run-options article, .extension-options article { padding: 20px }
-  .report-nav { gap: 12px 20px }
 }
