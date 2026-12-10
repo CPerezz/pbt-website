@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PBT devnet deepdive — PBT Lab</title>
-<meta name="description" content="PBT devnet setup, how to run and extend the network, and a placeholder for clean-run results.">
+<meta name="description" content="How the PBT devnet tests four Ethereum clients, with results from the December 2026 validation campaign and commands to reproduce it.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PBT devnet deepdive — PBT Lab">
-<meta property="og:description" content="PBT devnet setup, how to run and extend the network, and a placeholder for clean-run results.">
+<meta property="og:description" content="How the PBT devnet tests four Ethereum clients, with results from the December 2026 validation campaign and commands to reproduce it.">
 <meta property="og:url" content="https://cperezz.github.io/pbt-website/testing/pbt-devnet/">
 <meta property="og:image" content="https://cperezz.github.io/pbt-website/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -36,51 +36,83 @@
     <p class="eyebrow">Small devnet · migration testing</p>
     <h1 class="h1" id="page-title">PBT devnet<br><span class="glow">deepdive</span></h1>
     <p class="lead">The devnet tests whether Ethereum clients agree when moving to the Partitioned Binary Tree (PBT), including through restarts, network splits, and reorgs.</p>
-    <p class="updated">Sources checked <time datetime="2026-11-30">30 November 2026</time>.</p>
-    <nav class="report-nav" aria-label="On this page"><a href="#setup">Setup</a><a href="#results">Results</a><a href="#pins">Client pins</a><a href="#run-devnet">Run and extend</a></nav>
+    <p class="updated">Campaign completed <time datetime="2026-12-06">6 December 2026</time> · page updated <time datetime="2026-12-07">7 December 2026</time>.</p>
   </section>
 
   <section class="report-section" id="setup" aria-labelledby="setup-title">
     <p class="eyebrow">What the network exercises</p><h2 class="h2" id="setup-title">Setup</h2>
-    <p>Docker and Kurtosis run Geth, Erigon, Nethermind, and Besu with Lighthouse consensus clients. The devnet tests PBT from genesis, self-conversion, and snapshot import.</p>
-    <p><a href="https://github.com/CPerezz/pbt-devnet/blob/main/README.md">More info</a></p>
-    <figure class="migration-diagram"><div class="migration-steps"><div><span class="stage-label">Before the switch</span><strong>MPT chain</strong><p>The Merkle Patricia Trie (MPT) remains the canonical state commitment during preparation.</p></div><div><span class="stage-label">Prepare PBT</span><strong>Two routes</strong><p><b>Self-conversion:</b> build from local MPT state and preimages.<br><b>Snapshot import:</b> load a PBT snapshot and preimages.</p></div><div><span class="stage-label">At activation</span><strong>PBT state root</strong><p>The first block at the scheduled fork time uses the PBT root.</p></div></div><figcaption>Both routes belong to <a href="https://eips.ethereum.org/EIPS/eip-8347#process-overview">EIP-8347’s offline migration</a>: preparation happens outside consensus while the chain continues. Preimages are the original account addresses and storage-slot keys. After the dual-check verification, Block-Level Access List replay (BAL-replay) brings PBT state up to the chain tip.</figcaption></figure>
-    <div class="scenarios"><h3>Scenarios</h3><p>Each lap (a full test run) splits peers before, across, and after the fork, then checks chain recovery, root agreement, and orphaned fork blocks. It also tests restarts, code creation and sharing, delegation, account changes, and storage additions and deletions.</p></div>
+    <p>Docker and Kurtosis run Geth, Erigon, Nethermind, and Besu execution clients with Lighthouse consensus clients. The campaign uses three networks to separate native PBT operation from the two migration paths.</p>
+    <div class="test-types">
+      <article><span class="stage-label">Test 1 · no migration</span><h3>PBT from genesis</h3><p>Every client starts with PBT as the canonical state tree and executes on it from block 1. Forced reorgs strand code, delegation, account, and storage changes on losing branches; the harness checks that the changes disappear after recovery and that clients agree across 100 blocks.</p></article>
+      <article><span class="stage-label">Test 2 · background build</span><h3>Dual tree on empty state</h3><p>Clients begin tracking MPT and PBT at genesis, before the chain has accumulated history. MPT stays canonical until <code>binaryTrieTime</code>, then the header switches to the PBT root. Partitions and reorgs before, across, and after activation test shadow-root agreement and convergence on one fork block.</p></article>
+      <article><span class="stage-label">Test 3 · bulk build</span><h3>Dual tree on existing state</h3><p>On a running MPT chain, clients stop and self-convert one at a time from their own persisted state, using a producer’s preimages. Each client must catch up before the next conversion; the whole network remains live, then switches to PBT together.</p></article>
+    </div>
+    <figure class="monitor-demo">
+      <img src="migration-monitor.gif" width="1200" height="1017" loading="lazy" decoding="async" alt="Animated migration monitor showing client heads, a network split, rewinds, catch-up, roots, and alerts during a synthetic migration lap">
+      <figcaption>The migration monitor replays a synthetic lap, tracking client heads, competing forks, shadow-root agreement, rewinds, catch-up, and verifier alerts.</figcaption>
+    </figure>
+    <div class="scenarios"><h3>What a migration lap checks</h3><p>The first two tests split peers before, across, and after activation, then verify healing deadlines, orphan removal, fork-block convergence, shadow and canonical root agreement, finalized end-state agreement, restarts, and six state scenarios. The third test additionally verifies serialized conversions and replay catch-up.</p></div>
+    <p><a href="https://github.com/CPerezz/pbt-devnet/blob/main/README.md">Explore the harness and test design</a></p>
   </section>
 
   <section class="report-section" id="results" aria-labelledby="results-title">
     <h2 class="h2" id="results-title">Results</h2>
-    <div class="results-placeholder">
-      <p>Results will be added after a clean run.</p>
+    <p>All three December 2026 runs passed. Across the campaign, every configured Geth, Erigon, Nethermind, and Besu node passed the checks applicable to its role and no client divergence was observed in the recorded comparison windows.</p>
+    <div class="result-grid" aria-label="December 2026 PBT validation results">
+      <article><span class="result-status">PASS</span><h3>PBT from genesis</h3><p>8/8 clients answered, all six depth-8 scenarios succeeded, and 100/100 compared blocks agreed.</p></article>
+      <article><span class="result-status">PASS</span><h3>Dual tree on empty state</h3><p>All applicable verifier checks passed and all five clients converged on fork block 255.</p></article>
+      <article><span class="result-status">PASS</span><h3>Dual tree on existing state</h3><p>Every verifier check passed; all three serial self-conversions caught up before the network switched.</p></article>
     </div>
-    <!-- Fill after the clean run: run ID and date; devnet/verifier commit;
-         exact client commits and build overrides; scenarios covered (PBT from
-         genesis, self-conversion, snapshot import); PASS/FAIL/INCONCLUSIVE
-         counts and any gaps; links to summary, manifest, logs and artifacts. -->
-  </section>
-  <section class="report-section" id="pins" aria-labelledby="pins-title">
-    <h2 class="h2" id="pins-title">Client pins and build limits</h2>
-    <div class="results-placeholder">
-      <p>Client commits and build details will be added with the clean-run results.</p>
+    <p><a href="https://github.com/CPerezz/pbt-devnet/blob/main/docs/pbt-validation-campaign-2026-12.md">Read the full campaign report, evidence, and reproduction procedure</a></p>
+
+    <div class="result-provenance" id="pins" aria-labelledby="pins-title">
+      <h3 id="pins-title">Code tested</h3>
+      <p>The source pins below stayed fixed across all three passing runs. They are the portable build provenance; host-local image IDs and the complete tool inventory are recorded in the full report.</p>
+      <div class="table-wrap"><table class="pins-table">
+        <thead><tr><th scope="col">Component</th><th scope="col">Source pin</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Devnet harness</th><td><a href="https://github.com/CPerezz/pbt-devnet/commit/f3ffca2df33c0e35bb643be414c4892cc3ca39f0"><code>f3ffca2</code></a></td></tr>
+          <tr><th scope="row">Geth</th><td><a href="https://github.com/CPerezz/go-ethereum/commit/fb9925472f8b68792dc9e24bad63b9ac74a4b248"><code>fb99254</code></a></td></tr>
+          <tr><th scope="row">Erigon</th><td><a href="https://github.com/erigontech/erigon/commit/644bcbb25ba23adb02cb6d49aef8ee6050a333e4"><code>644bcbb</code></a></td></tr>
+          <tr><th scope="row">Nethermind</th><td><a href="https://github.com/NethermindEth/nethermind/commit/8dd2540614bacb178333c8bc0577429a9bda582d"><code>8dd2540</code></a></td></tr>
+          <tr><th scope="row">Besu</th><td><a href="https://github.com/matkt/besu/commit/668c7864275525e9ee9af7b7841d6c7477113909"><code>668c786</code></a></td></tr>
+          <tr><th scope="row">Besu stateless</th><td><a href="https://github.com/besu-eth/besu-stateless/commit/e49e3008ef35a6127850b66d01ada4da46adff88"><code>e49e300</code></a></td></tr>
+          <tr><th scope="row">Genesis generator</th><td><code>8fbb3a8</code></td></tr>
+        </tbody>
+      </table></div>
+      <p class="build-note">The campaign built the largest profile once on Linux AMD64 and reused the verified BuildKit cache. Recorded tools included Docker 29.10.1, Kurtosis 1.23.0, Go 1.26.11, OpenJDK 25.0.5.1, and <code>ethpandaops/lighthouse:glamsterdam-devnet-8</code>. The Besu image used the <code>--Xpbt-migration-self-convert</code> wrapper.</p>
     </div>
-    <!-- Fill with exact client commits, build settings, local overrides,
-         and any build limitations recorded for the clean run. -->
   </section>
   <section class="report-section run-guide" id="run-devnet" aria-labelledby="run-devnet-title">
     <h2 class="h2" id="run-devnet-title">Run the devnet</h2>
-    <p>Install Docker, <a href="https://docs.kurtosis.com/install">Kurtosis</a> 1.20 or later, Python 3, Go, and JDK 25 for the Besu build. Keep Docker running, then clone the repository:</p>
+    <p>Install Docker, <a href="https://docs.kurtosis.com/install">Kurtosis</a> 1.20 or later, Python 3, Go, and JDK 25 for the Besu build. Keep Docker running, then clone the repository and inspect its targets:</p>
     <pre><code>git clone https://github.com/CPerezz/pbt-devnet.git
 cd pbt-devnet
 make help</code></pre>
-    <p>Choose one of the following. The targets build the required client images from the repository’s pinned sources.</p>
+    <p>Use a unique enclave and output directory for every attempt. Build the largest profile once first; the run targets repeat the build check but reuse the cache.</p>
+    <pre><code>TAG="$(date -u +%Y%m%dT%H%M%SZ)"
+RUNS="$HOME/pbt-campaign/runs/$TAG"
+mkdir -p "$RUNS"
+make build ARGS=args/migration-offline.yaml 2&gt;&amp;1 | tee "$RUNS/build.log"
+kurtosis enclave ls</code></pre>
     <div class="run-options">
-      <article><h3>PBT from genesis</h3><pre><code>make tree-at-genesis</code></pre><p>Start directly on PBT and follow the root monitor. Reorgs are enabled by default.</p></article>
-      <article><h3>Self-conversion</h3><pre><code>make migration</code></pre><p>Run the migration scenarios and verifier. For a shorter run, use <code>make migration-smoke</code>.</p></article>
-      <article><h3>Snapshot import</h3><pre><code>make migration-offline</code></pre><p>Export PBT snapshots and preimages, import them into other clients, and run the verifier.</p></article>
+      <article><h3>PBT from genesis</h3><pre><code>make tree-at-genesis \
+  ENCLAVE="pbt-genesis-$TAG"</code></pre><p>This starts the network and follows its monitor; it does not produce a lap verdict automatically. Run each of the six scenarios with <code>make scenario ENCLAVE=... NAME=... DEPTH=8</code>, wait for each completed outcome with <code>make chaos-status</code>, then quiesce chaos, run <code>make repeer</code>, and compare 100 blocks.</p></article>
+      <article><h3>Dual tree on empty state</h3><pre><code>timeout --signal=TERM --kill-after=180s 2h \
+  make migration ENCLAVE="dual-empty-$TAG" \
+  OUT="$RUNS/dual-empty"</code></pre><p>This target drives the full online migration lap and verifier. <code>make migration-smoke</code> is the shorter development profile, not the campaign run.</p></article>
+      <article><h3>Dual tree on existing state</h3><pre><code>cp args/migration-offline.yaml \
+  "$RUNS/dual-existing-profile.yaml"
+sed -i 's/fork_offset_seconds: 3000/fork_offset_seconds: 3600/' \
+  "$RUNS/dual-existing-profile.yaml"
+timeout --signal=TERM --kill-after=180s 4h \
+  make lap ENCLAVE="dual-existing-$TAG" \
+  ARGS="$RUNS/dual-existing-profile.yaml" \
+  OUT="$RUNS/dual-existing"</code></pre><p>The successful campaign run used this one timing override. It serially self-converts Geth, Nethermind, and Besu from their own state, then runs the full lap and verifier.</p></article>
     </div>
-    <p>In another terminal, use <code>make ui</code> for dashboard URLs, <code>make status</code> for client heads, and <code>make compare</code> to compare roots at the same blocks. <code>make down</code> stops and removes the devnet.</p>
-    <p>Migration runs save their verdicts in <code>/tmp/pbt-lap/summary.md</code>, alongside the manifest and logs. Set <code>OUT</code> to choose another output folder. Check PASS, FAIL, and INCONCLUSIVE results before reporting a run as successful.</p>
-    <p class="source-note">Commands above follow <code>main</code>. See the <a href="https://github.com/CPerezz/pbt-devnet/blob/main/README.md">README</a> and <a href="https://github.com/CPerezz/pbt-devnet/blob/main/Makefile">Makefile</a> for build instructions and options.</p>
+    <p>In another terminal, pass the same <code>ENCLAVE</code> to <code>make ui</code>, <code>make status</code>, <code>make chaos-status</code>, and <code>make compare</code>. <code>make down</code> stops and removes that enclave.</p>
+    <p>For migration runs, inspect <code>summary.md</code>, <code>verdict.txt</code>, and <code>manifest.json</code> inside the selected <code>OUT</code>. A zero exit code alone is not enough: check every applicable verdict and preserve evidence before cleanup.</p>
+    <p class="source-note">Commands above reproduce the successful campaign procedure. See the <a href="https://github.com/CPerezz/pbt-devnet/blob/main/README.md">README</a> and <a href="https://github.com/CPerezz/pbt-devnet/blob/main/Makefile">Makefile</a> for current build instructions and options.</p>
 
     <h3 class="extension-heading">Add nodes or another client</h3>
     <div class="extension-options">
@@ -91,7 +123,7 @@ make help</code></pre>
 # Edit participants in args/custom.yaml
 make up ENCLAVE=pbt-custom ARGS=args/custom.yaml</code></pre>
         <p>This starts a custom network with a monitor, rather than a full migration test run. Use <code>ENCLAVE=pbt-custom</code> with commands such as <code>make ui</code> and <code>make down</code>.</p>
-        <p>For a migration profile, also review validator weights, node IDs in the partition schedule, and snapshot producer/consumer assignments. Adding a node changes the topology those tests rely on.</p>
+        <p>For a migration profile, also review validator weights, node IDs in the partition schedule, and producer/consumer assignments for existing-state conversion. Adding a node changes the topology those tests rely on.</p>
         <p><a href="https://github.com/CPerezz/pbt-devnet/blob/main/args/tree-at-genesis.yaml">Example node configuration</a> · <a href="https://github.com/CPerezz/pbt-devnet/blob/main/main.star">Network and migration configuration</a></p>
       </article>
       <article>
@@ -103,7 +135,7 @@ make up ENCLAVE=pbt-custom ARGS=args/custom.yaml</code></pre>
           <li>Register the client’s reorg and tree-retention behavior so the verifier knows what to check.</li>
           <li>Add its image build, participant configuration, and entry in <code>MIGRATION_READY_CLIENTS</code>.</li>
         </ol>
-        <p>Snapshot import also needs an importer and integration with the swap driver; support for the activation fork alone does not provide it.</p>
+        <p>Existing-state self-conversion also needs persisted-state conversion, preimage handling, progress reporting, and integration with the swap driver; support for the activation fork alone does not provide it.</p>
         <p><a href="https://github.com/CPerezz/pbt-devnet/blob/main/README.md#adding-another-execution-client">Client integration guide</a> · <a href="https://github.com/CPerezz/pbt-devnet/blob/main/internal/migmon/registry.go">Client registry</a></p>
       </article>
     </div>
